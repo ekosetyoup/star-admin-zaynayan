@@ -1,0 +1,4697 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  ZDS THEME REFACTOR MAP — DRAFT
+  Source: theme-8434412593668205218 (5).xml
+  Tujuan: memberi label fitur dan target path GitHub sebelum pemindahan manual.
+
+  CSS TARGETS:
+    css/zds/overrides/blogger-content.css
+    css/zds/overrides/dashboard-layout.css
+    css/zds/features/overview.css
+
+  JS TARGETS:
+    js/zds/layout/view-mode.js
+    js/zds/layout/ui-init.js
+    js/zds/layout/sidebar-persistence.js
+    js/zds/navigation/menu-builder.js
+    js/zds/core/supabase-client.js
+    js/zds/auth/logout.js
+    js/zds/auth/guard.js
+    js/zds/features/overview.js
+
+  Catatan penting:
+  - File Star Admin 2 di assets/ tidak dipindahkan atau digandakan.
+  - Struktur XML Blogger, HTML, switch halaman, dan widget Blogger tetap di tema.
+  - Auth-pending yang mencegah dashboard sempat terlihat tetap inline di <head>.
+  - Urutan pemanggilan JS dipertahankan agar dependensi tidak berubah.
+  - Ini peta refactoring; URL CDN GitHub belum dipasang dan kode belum diekstrak.
+-->
+<!DOCTYPE html>
+<html b:version='2' class='v2' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+
+<head>
+  <!-- CATATAN PERUBAHAN: beranda (root) menampilkan kartu dashboard (col 4/6/12). Menu sidebar desktop/mobile dan kartu dibangun skrip dari halaman Blogger (/p/menu.html -> halaman grup -> submenu); blok menu hardcode sudah dihapus. Sidebar TUNGGAL: di mode mobile (?m=1) #sidebar tampil sebagai laci dari kanan, tanpa #sidebar-mobile. Halaman lain tetap daftar/isi postingan. -->
+  <meta charset='UTF-8'/>
+  <meta content='width=device-width, initial-scale=1, shrink-to-fit=no' name='viewport'/>
+  <b:include data='blog' name='all-head-content'/>
+  <title><data:blog.pageTitle/></title>
+
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/vendors/css/vendor.bundle.base.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/vendors/feather/feather.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/vendors/mdi/css/materialdesignicons.min.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/vendors/ti-icons/css/themify-icons.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/vendors/font-awesome/css/font-awesome.min.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/vendors/typicons/typicons.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/vendors/simple-line-icons/css/simple-line-icons.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/css/style.css' rel='stylesheet'/>
+
+  <b:skin><![CDATA[
+.zds-open { display: inline-block; margin-top: .5rem; padding: .55rem 1.1rem; border-radius: .4rem; background: #1f3bb3; color: #fff !important; text-decoration: none; }
+.zds-open:hover { background: #152a85; }
+.zds-page .zds-crumb { margin-bottom: 1rem; margin-left: 1rem; font-size: .85rem; color: #6c7293; }
+.zds-page .zds-crumb a { color: #1f3bb3; text-decoration: none; }
+.zds-page .post-meta { display: none; }
+.pg-dashboard .zds-card .card-title a { color: inherit; text-decoration: none; }
+
+/* ============================================================
+   GITHUB TARGET: css/zds/overrides/blogger-content.css
+   FITUR: Override konten Blogger, post card, komentar, widget,
+          footer, datepicker, dan elemen bawaan Blogger.
+   ============================================================ */
+body {
+  background: #f4f7fa;
+  font-family: "roboto", sans-serif;
+  color: #333;
+  margin: 0;
+  padding: 0;
+}
+
+a { color: #1f3bb3; text-decoration: none; }
+a:hover { color: #0d1a6b; text-decoration: none; }
+
+.post-body img,
+.entry-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+#main .widget,
+.main-section .widget {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Card postingan */
+.post-card {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eef0f4;
+}
+
+.post-card .post-title,
+.post-card .post-title a {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1f3bb3;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.post-card .post-title a:hover {
+  color: #0d1a6b;
+}
+
+.post-card .post-meta {
+  font-size: 0.85rem;
+  color: #6c757d;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #eef0f4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.post-card .post-meta i {
+  margin-right: 0.25rem;
+  color: #1f3bb3;
+}
+
+.post-card .post-body {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #444;
+}
+
+.post-card .post-snippet {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #555;
+}
+
+.post-card .read-more {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.5rem 1.25rem;
+  background: #1f3bb3;
+  color: #fff;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.post-card .read-more:hover {
+  background: #0d1a6b;
+  color: #fff;
+}
+
+.post-labels {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: #6c757d;
+}
+
+.post-labels a {
+  display: inline-block;
+  background: #eef0f4;
+  padding: 0.2rem 0.6rem;
+  margin: 0.2rem 0.2rem 0 0;
+  border-radius: 4px;
+  color: #1f3bb3;
+  font-size: 0.75rem;
+}
+
+.post-labels a:hover {
+  background: #1f3bb3;
+  color: #fff;
+}
+
+/* Khusus halaman AHU PTP */
+.pg-submenu.page-ahu-ptp {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.pg-submenu.page-ahu-ptp .card-body {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+#sidebar-right .widget {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+#sidebar-right .widget h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1f3bb3;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #eef0f4;
+}
+
+#sidebar-right .widget ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#sidebar-right .widget ul li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f1f3f6;
+}
+
+#sidebar-right .widget ul li:last-child {
+  border-bottom: none;
+}
+
+#sidebar-right .widget ul li a {
+  color: #333;
+  display: block;
+}
+
+#sidebar-right .widget ul li a:hover {
+  color: #1f3bb3;
+}
+
+#blog-pager {
+  margin: 2rem 0;
+  text-align: center;
+}
+
+#blog-pager a,
+#blog-pager span {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  margin: 0 0.25rem;
+  background: #ffffff;
+  border: 1px solid #eef0f4;
+  border-radius: 6px;
+  color: #1f3bb3;
+}
+
+#blog-pager a:hover {
+  background: #1f3bb3;
+  color: #ffffff;
+}
+
+.comments {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.comment-form h4,
+.comments h4 {
+  font-size: 1.1rem;
+  color: #1f3bb3;
+  margin-bottom: 1rem;
+}
+
+.post-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.post-body table th,
+.post-body table td {
+  padding: 0.75rem;
+  border: 1px solid #eef0f4;
+}
+
+.post-body table th {
+  background: #f4f7fa;
+  font-weight: 600;
+}
+
+.post-body blockquote {
+  border-left: 4px solid #1f3bb3;
+  padding: 0.5rem 1rem;
+  margin: 1rem 0;
+  background: #f4f7fa;
+  color: #555;
+  font-style: italic;
+}
+
+.widget .quickedit,
+.item-control {
+  display: none !important;
+}
+
+.status-msg-wrap {
+  background: #fff3cd;
+  border: 1px solid #ffe69c;
+  color: #664d03;
+  padding: 1rem;
+  border-radius: 8px;
+  margin: 1rem 0;
+}
+
+/* ============================================================
+   FOOTER RAPI
+   ============================================================ */
+.footer {
+  border-top: 1px solid #eef0f4;
+  padding: 1rem 1.5rem;
+  color: #6c757d;
+  font-size: 0.85rem;
+}
+
+.footer a {
+  color: #1f3bb3;
+}
+
+/* ============================================================
+   DATEPICKER
+   ============================================================ */
+.datepicker {
+  background: #ffffff;
+  border: 1px solid #eef0f4;
+  border-radius: 6px;
+}
+
+.datepicker table tr td.active,
+.datepicker table tr td.active:hover {
+  background: #1f3bb3 !important;
+  color: #fff;
+}
+
+/* ============================================================
+   LOADING OVERLAY
+   ============================================================ */
+body.loading::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.7);
+  z-index: 9999;
+}
+
+body.loading::after {
+  content: "";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 4px solid #1f3bb3;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  z-index: 10000;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+body.loading {
+  overflow: hidden;
+}
+
+/* ============================================================
+   SEMBUNYIKAN WIDGET BAWAAN BLOGGER
+   ============================================================ */
+#navbar,
+.navbar-section,
+#footer-3,
+.footer-section,
+#Attribution1 {
+  display: none !important;
+}
+
+/* ============================================================
+   GITHUB TARGET: css/zds/overrides/dashboard-layout.css
+   FITUR: Reset konflik CSS Blogger dan penyesuaian layout Star Admin 2.
+   ============================================================ */
+
+/* Blogger menambahkan padding-top pada .page-body-wrapper */
+.page-body-wrapper {
+  padding-top: 0 !important;
+}
+
+/* Pastikan navbar height sesuai Star Admin 2 (70px) */
+nav.navbar.default-layout {
+  height: 70px !important;
+  min-height: 70px;
+  max-height: 70px;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.navbar-brand-wrapper {
+  height: 70px !important;
+  min-height: 70px;
+}
+
+.navbar-menu-wrapper {
+  height: 70px !important;
+  min-height: 70px;
+}
+
+.page-body-wrapper {
+  padding-top: 70px !important;  /* offset untuk navbar fixed-top */
+}
+
+/* ============================================================
+   GITHUB TARGET: css/zds/overrides/dashboard-layout.css
+   FITUR: Layout desktop, sidebar collapse, dan main panel.
+   ============================================================
+   LAYOUT DESKTOP — aktif jika:
+   - viewport ≥ 992px DAN TIDAK ada ?m=1 (default desktop)
+   - ATAU ada class .is-desktop-view (dipaksa via JS)
+   ============================================================ */
+
+/* Base desktop rules (selalu ada, tapi hanya berlaku di desktop) */
+@media (min-width: 992px) {
+  .sidebar {
+    position: relative;
+    width: 220px;
+    z-index: 1020;
+    transition: width 0.3s ease;
+  }
+
+  .main-panel {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .content-wrapper {
+    margin-top: 0 !important;
+    padding: 24px !important;
+    background: #f4f7fa;
+  }
+
+  footer.footer {
+    width: 100%;
+  }
+
+  body.sidebar-icon-only .sidebar {
+    width: 70px !important;
+    overflow: visible !important;
+  }
+
+  body.sidebar-icon-only .main-panel {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* ============================================================
+   PAKSA DESKTOP — jika class .is-desktop-view ada
+   (berlaku meskipun viewport < 992px)
+   ============================================================ */
+html.is-desktop-view .sidebar {
+  display: block !important;
+  position: relative !important;
+  width: 220px;
+  overflow: visible !important;
+}
+
+html.is-desktop-view .main-panel {
+  margin-left: 0 !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  width: auto !important;
+}
+
+html.is-desktop-view .content-wrapper {
+  margin-top: 0 !important;
+  padding: 24px !important;
+}
+
+html.is-desktop-view .page-body-wrapper {
+  display: flex !important;
+}
+
+/* ============================================================
+   LAYOUT MOBILE — aktif jika:
+   - viewport < 992px DAN TIDAK ada ?m=1
+   - ATAU ada class .is-mobile-view (dipaksa via JS)
+   ============================================================ */
+
+@media (max-width: 991px) {
+
+  .main-panel {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+
+  .content-wrapper {
+    margin-top: 0 !important;
+    padding: 16px !important;
+    background: #f4f7fa;
+  }
+}
+
+/* ============================================================
+   GITHUB TARGET: css/zds/overrides/dashboard-layout.css
+   FITUR: Sidebar drawer mobile, backdrop, dan layout mobile.
+   ============================================================
+   PAKSA MOBILE — jika class .is-mobile-view ada
+   (berlaku meskipun viewport ≥ 992px, misal tablet landscape)
+   ============================================================ */
+/* Sidebar tunggal: di mode mobile, #sidebar yang sama tampil sebagai laci dari kanan */
+html.is-mobile-view .sidebar {
+  display: block !important;
+  position: fixed !important;
+  top: 70px; bottom: 0; right: 0; left: auto !important;
+  width: 280px !important; max-width: 85vw;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  background: #fff;
+  z-index: 1045;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform .25s ease-out, visibility 0s linear .25s;
+}
+html.is-mobile-view .sidebar.active {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform .25s ease-out, visibility 0s;
+  box-shadow: -4px 0 16px rgba(0, 0, 0, .15);
+  border-radius: 10px 0 0 10px;
+}
+html.is-mobile-view body.sidebar-icon-only .sidebar { width: 280px !important; overflow-y: auto !important; }
+.zds-backdrop { display: none; position: fixed; top: 70px; right: 0; bottom: 0; left: 0; background: rgba(0, 0, 0, .35); z-index: 1040; }
+html.is-mobile-view .zds-backdrop.show { display: block; }
+html.is-mobile-view body.zds-drawer-open { overflow: hidden; }
+
+html.is-mobile-view .main-panel {
+  margin-left: 0 !important;
+  width: 100% !important;
+  flex: none !important;
+}
+
+html.is-mobile-view .content-wrapper {
+  margin-top: 0 !important;
+  padding: 6px !important;
+}
+
+html.is-mobile-view .page-body-wrapper {
+  display: block !important;
+}
+
+/* ============================================================
+   DASHBOARD UTAMA (kartu ringkasan menu)
+   ============================================================ */
+.pg-dashboard .zds-card .zds-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: #e8ecfb; color: #1f3bb3;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+}
+.pg-dashboard .zds-links a { margin: 0 0.4rem 0.5rem 0; }
+.pg-dashboard .zds-sec { margin: .5rem 0 1rem; font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6c7293; }
+.pg-dashboard .home-tab .nav-tabs { margin-bottom: 1.25rem; }
+.pg-dashboard .home-tab .nav-tabs .nav-link { cursor: pointer; }
+.pg-dashboard .home-tab .tab-pane { display: none; }
+.pg-dashboard .home-tab .tab-pane.active { display: block; }
+.pg-dashboard .zds-home-tab-content { padding-top: 1.25rem; }
+
+#zds-date { cursor: default; pointer-events: none; }
+
+/* ============================================================
+   INLINE CRITICAL CSS — TETAP DI TEMA
+   FITUR: Menyembunyikan portal selama Auth Guard memeriksa sesi.
+   Alasan: harus aktif sebelum CSS/JS eksternal selesai dimuat.
+   ============================================================
+   ZDS GLOBAL AUTHENTICATION GUARD */
+html.zds-auth-pending body .container-scroller {
+  visibility: hidden !important;
+}
+
+
+/* ============================================================
+   GITHUB TARGET: css/zds/features/overview.css
+   FITUR: Tabel layanan, status, indikator usia, dan tombol aksi.
+   ============================================================
+   =========================================
+   ZDS OVERVIEW — DATA LAYANAN
+   ========================================= */
+
+#zds-service-table {
+  min-width: 1050px;
+  margin-bottom: 0;
+  font-size: 0.875rem;
+}
+
+#zds-service-table th {
+  font-weight: 600;
+  color: #6c7293;
+  white-space: nowrap;
+  background: #f8f9fc;
+}
+
+#zds-service-table td {
+  vertical-align: middle;
+}
+
+#zds-service-table .zds-service-name {
+  font-weight: 600;
+  color: #343a40;
+  white-space: nowrap;
+}
+
+#zds-service-table .zds-service-description {
+  min-width: 190px;
+  max-width: 260px;
+  white-space: normal;
+}
+
+#zds-service-table .zds-service-email {
+  white-space: nowrap;
+}
+
+#zds-service-table .zds-age-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 3px;
+  color: #6c7293;
+  cursor: help;
+}
+
+.zds-age-indicator {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.zds-age-green {
+  color: #198754;
+  background: #d1e7dd;
+}
+
+.zds-age-yellow {
+  color: #997404;
+  background: #fff3cd;
+}
+
+.zds-age-red {
+  color: #dc3545;
+  background: #f8d7da;
+}
+
+.zds-service-active {
+  background: #d1e7dd;
+  color: #198754;
+}
+
+.zds-service-inactive {
+  background: #e9ecef;
+  color: #6c757d;
+}
+
+#zds-service-table .zds-action-button {
+  margin-right: 3px;
+}
+
+#zds-service-table .zds-empty,
+#zds-service-table .zds-error {
+  padding: 30px 12px;
+  text-align: center;
+  color: #6c7293;
+}
+
+/* ============================================================
+   GITHUB TARGET: css/zds/features/overview.css
+   FITUR: Tooltip informasi indikator usia (hover, klik, sentuh).
+   ============================================================
+   =========================================
+   ZDS OVERVIEW — TOOLTIP INFORMASI USIA
+   ========================================= */
+
+#zds-service-table .zds-age-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #6c7293;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+#zds-service-table .zds-age-info:hover,
+#zds-service-table .zds-age-info:focus {
+  color: #4b49ac;
+}
+
+#zds-service-table .zds-age-info:focus {
+  outline: none;
+}
+
+/* Tooltip yang ditempatkan langsung di body */
+.zds-age-tooltip {
+  position: fixed;
+  z-index: 99999;
+  width: max-content;
+  max-width: 280px;
+  padding: 11px 13px;
+  border-radius: 7px;
+  background: #343a40;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: left;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s ease;
+}
+
+.zds-age-tooltip.zds-tooltip-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.zds-age-tooltip::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 18px;
+  border: 6px solid transparent;
+  border-bottom-color: #343a40;
+}
+
+.zds-age-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.zds-age-tooltip .zds-tooltip-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.zds-age-tooltip .zds-tooltip-dot {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 50%;
+}
+
+.zds-age-tooltip .zds-tooltip-green {
+  background: #28a745;
+}
+
+.zds-age-tooltip .zds-tooltip-yellow {
+  background: #ffc107;
+}
+
+.zds-age-tooltip .zds-tooltip-red {
+  background: #dc3545;
+}
+
+.zds-age-tooltip strong {
+  font-weight: 600;
+  color: #fff;
+}
+
+/* ============================================================
+   GITHUB TARGET: css/zds/features/overview.css
+   FITUR: Modal Tambah/Edit layanan dan responsivitas form.
+   ============================================================
+   =========================================
+   ZDS OVERVIEW — FORM MODAL TAMBAH / EDIT
+   ========================================= */
+
+#zds-service-modal .modal-content {
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#zds-service-modal .modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+#zds-service-modal .modal-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+#zds-service-modal .modal-body {
+  padding: 24px;
+}
+
+#zds-service-modal .modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #e9ecef;
+}
+
+#zds-service-modal .form-label {
+  margin-bottom: 7px;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+#zds-service-modal .form-control,
+#zds-service-modal .input-group-text {
+  font-size: 0.875rem;
+}
+
+#zds-service-modal textarea.form-control {
+  min-height: 90px;
+  resize: vertical;
+}
+
+#zds-service-modal .form-text {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.75rem;
+}
+
+/* Tablet */
+@media (max-width: 991.98px) {
+  #zds-service-modal .modal-dialog {
+    max-width: 90%;
+  }
+}
+
+/* Mobile */
+@media (max-width: 575.98px) {
+  #zds-service-modal .modal-dialog {
+    max-width: none;
+    width: auto;
+    margin: 8px;
+  }
+
+  #zds-service-modal .modal-content {
+    border-radius: 10px;
+  }
+
+  #zds-service-modal .modal-header {
+    padding: 16px;
+  }
+
+  #zds-service-modal .modal-body {
+    padding: 18px 16px;
+  }
+
+  #zds-service-modal .modal-footer {
+    padding: 12px 16px;
+    gap: 8px;
+  }
+
+  #zds-service-modal .modal-footer .btn {
+    flex: 1;
+  }
+}
+
+/* ============================================================
+   GITHUB TARGET: css/zds/features/overview.css
+   FITUR: Tampilan validasi field dan pesan kesalahan form.
+   ============================================================
+   =========================================
+   ZDS OVERVIEW — VALIDASI FORM
+   ========================================= */
+
+#zds-service-modal .zds-field-error {
+  display: none;
+  margin-top: 5px;
+  color: #dc3545;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+#zds-service-modal .form-control.is-invalid {
+  border-color: #dc3545;
+}
+
+#zds-service-modal .form-control.is-invalid:focus {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15);
+}
+
+]]></b:skin>
+
+  <!-- GITHUB TARGET: js/zds/layout/view-mode.js | FITUR: Deteksi desktop/mobile dari parameter Blogger ?m=1. -->
+  <script type='text/javascript'>
+  // <![CDATA[
+  (function() {
+    // Deteksi parameter ?m=1 (mobile) dari Blogger
+    var hasMobileParam = window.location.search.indexOf('m=1') > -1;
+    var htmlEl = document.documentElement;
+
+    if (hasMobileParam) {
+      htmlEl.classList.add('is-mobile-view');
+      console.log('[ViewMode] MOBILE (?m=1 terdeteksi)');
+    } else {
+      htmlEl.classList.add('is-desktop-view');
+      console.log('[ViewMode] DESKTOP (tanpa parameter)');
+    }
+  })();
+  // ]]>
+  </script>
+  
+  <b:template-skin>
+    <![CDATA[
+      body#layout .content-wrapper { padding: 10px; }
+    ]]>
+  </b:template-skin>
+
+  <!-- INLINE CRITICAL JS — TETAP DI TEMA | FITUR: Menambahkan zds-auth-pending sebelum render portal. -->
+  <script type='text/javascript'>
+  // <![CDATA[
+  (function () {
+    var path = window.location.pathname
+      .replace(/\/+$/, '')
+      .toLowerCase() || '/';
+
+    // Halaman Login tidak perlu menunggu Global Guard
+    if (path !== '/p/login.html') {
+      document.documentElement.classList.add('zds-auth-pending');
+    }
+  })();
+  // ]]>
+  </script>
+
+</head>
+
+<body class='loading with-welcome-text'>
+
+  <div class='container-scroller'>
+
+    <!-- ============================================================
+         NAVBAR
+         ============================================================ -->
+    <nav class='navbar default-layout col-lg-12 col-12 p-0 fixed-top d-flex align-items-top flex-row'>
+      <div class='text-center navbar-brand-wrapper d-flex align-items-center justify-content-start'>
+        <div class='me-3'>
+          <button aria-label='Ciutkan sidebar' class='navbar-toggler navbar-toggler align-self-center' data-bs-toggle='minimize' type='button'>
+            <span class='icon-menu'/>
+          </button>
+        </div>
+        <div>
+          <a class='navbar-brand brand-logo' expr:href='data:blog.homepageUrl'>
+            <img alt='logo' src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/images/logo.svg'/>
+          </a>
+          <a class='navbar-brand brand-logo-mini' expr:href='data:blog.homepageUrl'>
+            <img alt='logo' src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/images/logo-mini.svg'/>
+          </a>
+        </div>
+      </div>
+
+      <div class='navbar-menu-wrapper d-flex align-items-top'>
+        <ul class='navbar-nav'>
+          <li class='nav-item fw-semibold d-none d-lg-block ms-0'>
+            <h1 class='welcome-text'><span id='zds-greet'>Selamat datang</span>, <span class='text-black fw-bold'>Admin</span></h1>
+            <h3 class='welcome-sub-text'>Pusat akses Zaynayan Store</h3>
+          </li>
+        </ul>
+
+        <ul class='navbar-nav ms-auto'>
+          <li class='nav-item dropdown d-none d-lg-block'>
+            <a aria-expanded='false' class='nav-link dropdown-bordered dropdown-toggle dropdown-toggle-split' data-bs-toggle='dropdown' href='#' id='messageDropdown'>
+              Pilih Kategori
+            </a>
+            <div aria-labelledby='messageDropdown' class='dropdown-menu dropdown-menu-right navbar-dropdown preview-list pb-0'>
+              <a class='dropdown-item py-3'>
+                <p class='mb-0 fw-medium float-start'>Pilih Kategori</p>
+              </a>
+              <div class='dropdown-divider'/>
+              <a class='dropdown-item preview-item' expr:href='data:blog.homepageUrl + &quot;search/label/Legalitas&quot;'>
+                <div class='preview-item-content flex-grow py-2'>
+                  <p class='preview-subject ellipsis fw-medium text-dark'>Legalitas</p>
+                  <p class='fw-light small-text mb-0'>Dokumen legal perusahaan</p>
+                </div>
+              </a>
+              <a class='dropdown-item preview-item' expr:href='data:blog.homepageUrl + &quot;search/label/Infrastruktur&quot;'>
+                <div class='preview-item-content flex-grow py-2'>
+                  <p class='preview-subject ellipsis fw-medium text-dark'>Infrastruktur</p>
+                  <p class='fw-light small-text mb-0'>Server, DNS, cloud</p>
+                </div>
+              </a>
+              <a class='dropdown-item preview-item' expr:href='data:blog.homepageUrl + &quot;search/label/Operasional&quot;'>
+                <div class='preview-item-content flex-grow py-2'>
+                  <p class='preview-subject ellipsis fw-medium text-dark'>Operasional</p>
+                  <p class='fw-light small-text mb-0'>Aktivitas harian</p>
+                </div>
+              </a>
+              <a class='dropdown-item preview-item' expr:href='data:blog.homepageUrl + &quot;search/label/Payment&quot;'>
+                <div class='preview-item-content flex-grow py-2'>
+                  <p class='preview-subject ellipsis fw-medium text-dark'>Payment</p>
+                  <p class='fw-light small-text mb-0'>Midtrans, Tripay, dll.</p>
+                </div>
+              </a>
+            </div>
+          </li>
+
+          <li class='nav-item d-none d-lg-block'>
+            <div class='input-group date datepicker navbar-date-picker' id='datepicker-popup'>
+              <span class='input-group-addon input-group-prepend border-right'>
+                <span class='icon-calendar input-group-text calendar-icon'/>
+              </span>
+              <input class='form-control' id='zds-date' readonly='readonly' type='text'/>
+            </div>
+          </li>
+
+          <li class='nav-item'>
+            <form class='search-form' expr:action='data:blog.searchUrl'>
+              <i class='icon-search'/>
+              <input class='form-control' name='q' placeholder='Search Here' title='Search here' type='search'/>
+            </form>
+          </li>
+
+          <li class='nav-item dropdown'>
+            <a aria-label='Notifikasi' class='nav-link count-indicator' data-bs-toggle='dropdown' href='#' id='notificationDropdown'>
+              <i class='icon-bell'/>
+              <span class='count d-none' id='zds-notif-dot'/>
+            </a>
+            <div aria-labelledby='notificationDropdown' class='dropdown-menu dropdown-menu-right navbar-dropdown preview-list pb-0'>
+              <a class='dropdown-item py-3 border-bottom' href='/p/user-notifikasi.html'>
+                <p class='mb-0 fw-medium float-start'>Notifikasi Terbaru</p>
+                <span class='badge badge-pill badge-primary float-end'>Lihat semua</span>
+              </a>
+              <div id='zds-notif-list'>
+                <a class='dropdown-item preview-item py-3' href='/p/user-notifikasi.html'>
+                  <div class='preview-thumbnail'><i class='mdi mdi-bell-outline m-auto text-primary'/></div>
+                  <div class='preview-item-content'>
+                    <h6 class='preview-subject fw-normal text-dark mb-1'>Belum ada notifikasi baru</h6>
+                    <p class='fw-light small-text mb-0'>Lihat riwayat notifikasi</p>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <li class='nav-item dropdown'>
+            <a aria-expanded='false' aria-label='Pesan' class='nav-link count-indicator' data-bs-toggle='dropdown' href='#' id='countDropdown'>
+              <i class='icon-mail icon-lg'/>
+            </a>
+            <div aria-labelledby='countDropdown' class='dropdown-menu dropdown-menu-right navbar-dropdown preview-list pb-0'>
+              <a class='dropdown-item py-3' href='/p/chat-user.html'>
+                <p class='mb-0 fw-medium float-start'>Pesan Masuk</p>
+                <span class='badge badge-pill badge-primary float-end'>Lihat semua</span>
+              </a>
+              <div class='dropdown-divider'/>
+              <div id='zds-msg-list'>
+                <a class='dropdown-item preview-item' href='/p/chat-user.html'>
+                  <div class='preview-thumbnail'><i class='mdi mdi-email-outline m-auto text-primary'/></div>
+                  <div class='preview-item-content flex-grow py-2'>
+                    <p class='preview-subject ellipsis fw-medium text-dark'>Belum ada pesan baru</p>
+                    <p class='fw-light small-text mb-0'>Buka kotak pesan</p>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <li class='nav-item dropdown d-none d-lg-block user-dropdown'>
+            <a aria-expanded='false' aria-label='Menu akun' class='nav-link' data-bs-toggle='dropdown' href='#' id='UserDropdown'>
+              <img alt='Profile' class='img-xs rounded-circle' src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/images/faces/face8.jpg'/>
+            </a>
+            <div aria-labelledby='UserDropdown' class='dropdown-menu dropdown-menu-right navbar-dropdown'>
+              <div class='dropdown-header text-center'>
+                <img alt='Profile' class='img-md rounded-circle' src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/images/faces/face8.jpg'/>
+                <p class='mb-1 mt-3 fw-semibold'>Admin</p>
+                <p class='fw-light text-muted mb-0'>admin@zaynayan.com</p>
+              </div>
+              <a class='dropdown-item' href='/p/profil.html'><i class='dropdown-item-icon mdi mdi-account-outline text-primary me-2'/> Profil</a>
+              <a class='dropdown-item' href='/p/pengaturan.html'><i class='dropdown-item-icon mdi mdi-cog-outline text-primary me-2'/> Pengaturan</a>
+              <a class='dropdown-item' href='#' id='zds-logout-button'><i class='mdi mdi-logout me-2 text-primary'/> Keluar</a>
+            </div>
+          </li>
+        </ul>
+
+        <button aria-label='Buka menu' class='navbar-toggler navbar-toggler-right d-lg-none align-self-center' id='mobileSidebarToggle' type='button'>
+          <span class='mdi mdi-menu'/>
+        </button>
+      </div>
+    </nav>
+
+    <b:section class='navbar-section' id='navbar' maxwidgets='1' name='Navbar' showaddelement='no'>
+      <b:widget id='Navbar1' locked='true' title='Navbar' type='Navbar'>
+        <b:includable id='main'>&lt;script type=&quot;text/javascript&quot;&gt;
+    function setAttributeOnload(object, attribute, val) {
+      if(window.addEventListener) {
+        window.addEventListener(&#39;load&#39;,
+          function(){ object[attribute] = val; }, false);
+      } else {
+        window.attachEvent(&#39;onload&#39;, function(){ object[attribute] = val; });
+      }
+    }
+  &lt;/script&gt;
+&lt;div id=&quot;navbar-iframe-container&quot;&gt;&lt;/div&gt;
+&lt;script type=&quot;text/javascript&quot; src=&quot;https://apis.google.com/js/platform.js&quot;&gt;&lt;/script&gt;
+&lt;script type=&quot;text/javascript&quot;&gt;
+      gapi.load(&quot;gapi.iframes:gapi.iframes.style.bubble&quot;, function() {
+        if (gapi.iframes &amp;&amp; gapi.iframes.getContext) {
+          gapi.iframes.getContext().openChild({
+              url: &#39;https://www.blogger.com/navbar/8434412593668205218?origin\x3dhttp://localhost:80&#39;,
+              where: document.getElementById(&quot;navbar-iframe-container&quot;),
+              id: &quot;navbar-iframe&quot;
+          });
+        }
+      });
+    &lt;/script&gt;&lt;script type=&quot;text/javascript&quot;&gt;
+(function() {
+var script = document.createElement(&#39;script&#39;);
+script.type = &#39;text/javascript&#39;;
+script.src = &#39;//pagead2.googlesyndication.com/pagead/js/google_top_exp.js&#39;;
+var head = document.getElementsByTagName(&#39;head&#39;)[0];
+if (head) {
+head.appendChild(script);
+}})();
+&lt;/script&gt;
+</b:includable>
+      </b:widget>
+    </b:section>
+
+    <!-- ============================================================
+         PAGE BODY WRAPPER
+         ============================================================ -->
+    <div class='container-fluid page-body-wrapper'>
+
+      <!-- ============================================================
+           SIDEBAR
+           ============================================================ -->
+      <nav class='sidebar sidebar-offcanvas' id='sidebar'>
+        <b:section class='sidebar-section' id='sidebar' maxwidgets='1' name='Sidebar Widget' showaddelement='no'/>
+        <ul class='nav'>
+          <li class='nav-item' id='zds-dash'>
+            <a class='nav-link' expr:href='data:blog.homepageUrl'>
+              <i class='mdi mdi-view-dashboard menu-icon'/>
+              <span class='menu-title'>Dashboard</span>
+            </a>
+          </li>
+          <li class='nav-item zds-fallback'>
+            <a class='nav-link' href='/p/menu.html'>
+              <i class='mdi mdi-menu menu-icon'/>
+              <span class='menu-title'>Semua Menu</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- ============================================================
+           MAIN PANEL
+           ============================================================ -->
+      <div class='main-panel'>
+        <div class='content-wrapper'>
+
+          <b:section class='main-section' id='main' maxwidgets='1' name='Main' showaddelement='no'>
+            <b:widget id='Blog1' locked='true' title='Postingan Blog' type='Blog' version='2' visible='true'>
+              <b:widget-settings>
+                <b:widget-setting name='showDateHeader'>false</b:widget-setting>
+                <b:widget-setting name='showShareButtons'>true</b:widget-setting>
+                <b:widget-setting name='authorLabel'>Oleh</b:widget-setting>
+                <b:widget-setting name='showCommentLink'>true</b:widget-setting>
+                <b:widget-setting name='showAuthor'>true</b:widget-setting>
+                <b:widget-setting name='style.unittype'>TextAndImage</b:widget-setting>
+                <b:widget-setting name='timestampLabel'/>
+                <b:widget-setting name='reactionsLabel'/>
+                <b:widget-setting name='showAuthorProfile'>false</b:widget-setting>
+                <b:widget-setting name='style.layout'>1x1</b:widget-setting>
+                <b:widget-setting name='showLabels'>true</b:widget-setting>
+                <b:widget-setting name='showLocation'>false</b:widget-setting>
+                <b:widget-setting name='postLabelsLabel'/>
+                <b:widget-setting name='showTimestamp'>true</b:widget-setting>
+                <b:widget-setting name='postsPerAd'>1</b:widget-setting>
+                <b:widget-setting name='showBacklinks'>false</b:widget-setting>
+                <b:widget-setting name='showInlineAds'>false</b:widget-setting>
+                <b:widget-setting name='showReactions'>false</b:widget-setting>
+              </b:widget-settings>
+              <b:includable id='main' var='top'>
+                <b:include data='top' name='status-message'/>
+
+                <b:if cond='data:view.isHomepage'>
+                  <!-- DASHBOARD UTAMA (hanya URL root) -->
+                  <div class='pg-dashboard'>
+                    <div class='row'>
+                      <div class='col-12'>
+                        <div class='home-tab'>
+                          <ul class='nav nav-tabs' id='zds-home-tabs' role='tablist'>
+                            <li class='nav-item' role='presentation'>
+                              <button aria-controls='zds-pane-overview' aria-selected='true' class='nav-link active' data-zds-tab-target='zds-pane-overview' id='zds-tab-overview' role='tab' tabindex='0' type='button'>Overview</button>
+                            </li>
+                            <li class='nav-item' role='presentation'>
+                              <button aria-controls='zds-pane-workspace' aria-selected='false' class='nav-link' data-zds-tab-target='zds-pane-workspace' id='zds-tab-workspace' role='tab' tabindex='-1' type='button'>Ruang Kerja</button>
+                            </li>
+                            <li class='nav-item' role='presentation'>
+                              <button aria-controls='zds-pane-settings' aria-selected='false' class='nav-link' data-zds-tab-target='zds-pane-settings' id='zds-tab-settings' role='tab' tabindex='-1' type='button'>Pengaturan &amp; Akun</button>
+                            </li>
+                          </ul>
+
+                          <div class='tab-content zds-home-tab-content' id='zds-home-tab-content'>
+                            <div aria-labelledby='zds-tab-overview' class='tab-pane active' id='zds-pane-overview' role='tabpanel'>
+
+                              <div class='card card-rounded'>
+                                <div class='card-body'>
+
+                                  <!-- HEADER -->
+                                  <div class='d-flex justify-content-between align-items-center flex-wrap mb-3'>
+                                    <div>
+                                      <h4 class='card-title card-title-dash mb-1'>Data Layanan</h4>
+                                      <p class='text-muted mb-0'>Pemantauan data layanan dan akun operasional.</p>
+                                    </div>
+
+                                    <button class='btn btn-primary btn-sm mt-2 mt-md-0' disabled='disabled' id='zds-service-add' type='button'>
+                                      <i class='mdi mdi-plus'/> Tambah Layanan
+                                    </button>
+                                  </div>
+
+                                  <!-- TOOLBAR PENCARIAN -->
+                                  <div class='row mb-3'>
+                                    <div class='col-md-6 col-lg-4'>
+                                      <div class='input-group'>
+                                        <span class='input-group-text'>
+                                          <i class='mdi mdi-magnify'/>
+                                        </span>
+                                        <input class='form-control' disabled='disabled' id='zds-service-search' placeholder='Cari layanan...' type='search'/>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <!-- TABEL -->
+                                  <div class='table-responsive'>
+                                    <table class='table table-hover align-middle' id='zds-service-table'>
+                                      <thead>
+                                        <tr>
+                                          <th>No</th>
+                                          <th>Layanan</th>
+                                          <th>Deskripsi singkat</th>
+                                          <th>Status</th>
+                                          <th>Email</th>
+                                          <th>Link</th>
+                                          <th>Terakhir Diakses</th>
+                                          <th>
+                                            <span>Usia</span>
+                                            <button aria-expanded='false' aria-label='Informasi indikator usia' class='zds-age-info' data-tooltip='Hijau: usia kurang dari 70% interval pemeriksaan. Kuning: usia mencapai 70% hingga 100% interval pemeriksaan. Merah: usia sudah melebihi interval pemeriksaan.' type='button'>
+                                              <i class='mdi mdi-information-outline'/>
+                                            </button>
+                                          </th>
+                                          <th>Aksi</th>
+                                        </tr>
+                                      </thead>
+
+                                      <tbody id='zds-service-tbody'>
+                                        <tr>
+                                          <td class='text-center py-4' colspan='9'>
+                                            <span class='spinner-border spinner-border-sm text-primary'/>
+                                            <span class='ms-2'>Memuat data layanan...</span>
+                                          </td>
+                                        </tr>
+                                      </tbody>
+                                    </table>
+                                  </div>
+
+                                  <!-- FOOTER DAN PAGINATION -->
+                                  <div class='d-flex justify-content-between align-items-center flex-wrap mt-3'>
+                                    <small class='text-muted' id='zds-service-info'>
+                                      Memuat data...
+                                    </small>
+
+                                    <nav aria-label='Navigasi halaman data layanan'>
+                                      <ul class='pagination pagination-sm mb-0'>
+                                        <li class='page-item disabled'>
+                                          <span class='page-link'>Sebelumnya</span>
+                                        </li>
+                                        <li class='page-item active'>
+                                          <span class='page-link'>1</span>
+                                        </li>
+                                        <li class='page-item disabled'>
+                                          <span class='page-link'>Berikutnya</span>
+                                        </li>
+                                      </ul>
+                                    </nav>
+                                  </div>
+
+                                </div>
+                              </div>
+                            </div>
+
+                            <div aria-labelledby='zds-tab-workspace' class='tab-pane' id='zds-pane-workspace' role='tabpanel'>
+                              <div class='row' id='zds-workspace-cards'/>
+                            </div>
+
+                            <div aria-labelledby='zds-tab-settings' class='tab-pane' id='zds-pane-settings' role='tabpanel'>
+                              <div class='row' id='zds-settings-cards'/>
+                            </div>
+                          </div>
+
+                          <!-- ============================================================
+                               ZDS OVERVIEW &#8212; FORM MODAL TAMBAH / EDIT LAYANAN
+                               ============================================================ -->
+
+                          <div aria-hidden='true' aria-labelledby='zds-service-modal-title' class='modal fade' id='zds-service-modal' tabindex='-1'>
+
+                            <div class='modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable'>
+
+                              <div class='modal-content'>
+
+                                <!-- HEADER MODAL -->
+                                <div class='modal-header'>
+                                  <div>
+                                    <h5 class='modal-title' id='zds-service-modal-title'>
+                                      Tambah Layanan
+                                    </h5>
+                                    <p class='text-muted small mb-0'>
+                                      Lengkapi informasi layanan yang akan dipantau.
+                                    </p>
+                                  </div>
+
+                                  <button aria-label='Tutup' class='btn-close' data-bs-dismiss='modal' type='button'>
+                                  </button>
+                                </div>
+
+                                <!-- BODY MODAL -->
+                                <div class='modal-body'>
+
+                                  <form id='zds-service-form'>
+
+                                    <div class='alert alert-danger d-none' id='zds-service-form-message' role='alert'>
+                                    </div>
+
+                                    <div class='row g-3'>
+
+                                      <!-- NAMA LAYANAN -->
+                                      <div class='col-md-6'>
+                                        <label class='form-label' for='zds-service-name'>
+                                          Nama Layanan <span class='text-danger'>*</span>
+                                        </label>
+                                        <input class='form-control' id='zds-service-name' name='layanan' placeholder='Contoh: Google Analytics' required='required' type='text'/>
+                                      </div>
+
+                                      <!-- EMAIL -->
+                                      <div class='col-md-6'>
+                                        <label class='form-label' for='zds-service-email'>
+                                          Email <span class='text-danger'>*</span>
+                                        </label>
+                                        <input class='form-control' id='zds-service-email' name='email' placeholder='nama@email.com' required='required' type='email'/>
+                                      </div>
+
+                                      <!-- STATUS: KHUSUS MODE EDIT -->
+                                      <div class='col-12 d-none' id='zds-service-status-wrapper'>
+                                        <label class='form-label' for='zds-service-status'>
+                                          Status Layanan
+                                        </label>
+                                        <select class='form-select' id='zds-service-status' name='status'>
+                                          <option value='true'>Aktif</option>
+                                          <option value='false'>Nonaktif</option>
+                                        </select>
+                                      </div>
+
+                                      <!-- DESKRIPSI -->
+                                      <div class='col-12'>
+                                        <label class='form-label' for='zds-service-description'>
+                                          Deskripsi Singkat <span class='text-danger'>*</span>
+                                        </label>
+                                        <textarea class='form-control' id='zds-service-description' name='deskripsi' placeholder='Jelaskan kegunaan layanan ini...' required='required' rows='3'/>
+                                      </div>
+
+                                      <!-- URL -->
+                                      <div class='col-12'>
+                                        <label class='form-label' for='zds-service-url'>
+                                          URL Layanan <span class='text-danger'>*</span>
+                                        </label>
+                                        <input class='form-control' id='zds-service-url' name='url' placeholder='https://example.com' required='required' type='url'/>
+                                        <small class='form-text text-muted'>
+                                          Masukkan alamat lengkap yang diawali https:// atau http://.
+                                        </small>
+                                      </div>
+
+                                      <!-- TANGGAL TERAKHIR DIAKSES -->
+                                      <div class='col-md-6'>
+                                        <label class='form-label' for='zds-service-last-accessed'>
+                                          Terakhir Diakses <span class='text-danger'>*</span>
+                                        </label>
+                                        <input class='form-control' id='zds-service-last-accessed' name='terakhir_diakses' required='required' type='date'/>
+                                      </div>
+
+                                      <!-- INTERVAL PEMERIKSAAN -->
+                                      <div class='col-md-6'>
+                                        <label class='form-label' for='zds-service-interval'>
+                                          Interval Pemeriksaan
+                                        </label>
+                                        <div class='input-group'>
+                                          <input class='form-control' id='zds-service-interval' min='1' name='interval_pemeriksaan_hari' step='1' type='number' value='30'/>
+                                          <span class='input-group-text'>Hari</span>
+                                        </div>
+                                        <small class='form-text text-muted'>
+                                          Kosongkan untuk menggunakan nilai standar 30 hari.
+                                        </small>
+                                      </div>
+
+                                    </div>
+
+                                  </form>
+
+                                </div>
+
+                                <!-- FOOTER MODAL -->
+                                <div class='modal-footer'>
+                                  <button class='btn btn-light' data-bs-dismiss='modal' type='button'>
+                                    Batal
+                                  </button>
+
+                                  <button class='btn btn-primary' disabled='disabled' id='zds-service-save' type='button'>
+                                    <i class='mdi mdi-content-save me-1'/>
+                                    Simpan
+                                  </button>
+                                </div>
+
+                              </div>
+                            </div>
+                          </div>
+
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                <b:else/>
+                <b:if cond='data:blog.pageType != &quot;item&quot; and data:blog.pageType != &quot;static_page&quot;'>
+                  <div class='blog-posts hfeed'>
+                    <b:loop values='data:posts' var='post'>
+                      <div class='post-card'>
+                        <b:if cond='data:post.title'>
+                          <h2 class='post-title'>
+                            <a expr:href='data:post.url'><data:post.title/></a>
+                          </h2>
+                        </b:if>
+
+                        <div class='post-meta'>
+                          <span><i class='mdi mdi-calendar'/><data:post.timestamp/></span>
+                          <b:if cond='data:post.author'>
+                            <span><i class='mdi mdi-account'/><data:post.author/></span>
+                          </b:if>
+                          <b:if cond='data:post.numberOfComments &gt; 0'>
+                            <span><i class='mdi mdi-comment'/><data:post.numberOfComments/> komentar</span>
+                          </b:if>
+                        </div>
+
+                        <div class='post-snippet'>
+                          <b:if cond='data:post.snippet'>
+                            <data:post.snippet/>
+                          <b:else/>
+                            <data:post.body/>
+                          </b:if>
+                        </div>
+
+                        <b:if cond='data:post.labels'>
+                          <div class='post-labels'>
+                            <i class='mdi mdi-tag'/>
+                            <b:loop values='data:post.labels' var='label'>
+                              <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                            </b:loop>
+                          </div>
+                        </b:if>
+
+                        <a class='read-more' expr:href='data:post.url'>Baca Selengkapnya <i class='mdi mdi-arrow-right'/></a>
+                      </div>
+                    </b:loop>
+                  </div>
+
+                  <b:include name='nextprev'/>
+                <b:else/>
+                  <b:if cond='data:blog.pageType == &quot;static_page&quot;'>
+                    <b:loop values='data:posts' var='post'>
+                      <!-- Static page classification uses Blogger switch/case; avoids unsupported compound condition expressions. -->
+                      <b:switch var='data:post.title'>
+                        <b:case value='Legalitas'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-legalitas'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Infrastruktur'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-infrastruktur'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Operasional'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-operasional'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Payment'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-payment'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Supplier'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-supplier'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Distribusi'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-distribusi'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Support'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-support'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Notifikasi'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-notifikasi'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Pesan'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-pesan'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Pengaturan'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-pengaturan'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Akun'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-akun'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='AHU PTP'/>
+                        <!-- SUBMENU PAGE: preserve AHU PTP-specific identity -->
+                        <div class='post-card pg-submenu page-ahu-ptp'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:default/>
+                        <!-- Other submenu pages -->
+                        <div class='post-card pg-submenu'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                      </b:switch>
+                      <b:include data='post' name='comments'/>
+                    </b:loop>
+                    <b:include name='nextprev'/>
+                  <b:else/>
+                    <!-- ITEM / POST DETAIL: dipertahankan terpisah dari static_page -->
+                    <b:loop values='data:posts' var='post'>
+                      <div class='post-card'>
+
+                      <b:if cond='data:post.title'>
+                        <h2 class='post-title'>
+                          <data:post.title/>
+                        </h2>
+                      </b:if>
+
+                      <div class='post-body'>
+                        <data:post.body/>
+                      </div>
+
+                      <b:if cond='data:post.labels'>
+                        <div class='post-labels'>
+                          <i class='mdi mdi-tag'/>
+                          <b:loop values='data:post.labels' var='label'>
+                            <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                          </b:loop>
+                        </div>
+                      </b:if>
+                      </div>
+                      <b:include data='post' name='comments'/>
+                    </b:loop>
+                    <b:include name='nextprev'/>
+                  </b:if>
+                </b:if>
+                </b:if>
+              </b:includable>
+              <b:includable id='aboutPostAuthor'>
+  <div class='author-name'>
+    <a class='g-profile' expr:href='data:post.author.profileUrl' rel='author' title='author profile'>
+      <span>
+        <data:post.author.name/>
+      </span>
+    </a>
+  </div>
+  <div>
+    <span class='author-desc'>
+      <data:post.author.aboutMe/>
+    </span>
+  </div>
+</b:includable>
+              <b:includable id='addComments'>
+  <a expr:href='data:post.commentsUrl' expr:onclick='data:post.commentsUrlOnclick'>
+    <b:message name='messages.postAComment'/>
+  </a>
+</b:includable>
+              <b:includable id='blogThisShare'>
+  <b:with value='&quot;window.open(this.href, \&quot;_blank\&quot;, \&quot;height=270,width=475\&quot;); return false;&quot;' var='onclick'>
+    <b:include name='platformShare'/>
+  </b:with>
+</b:includable>
+              <b:includable id='bylineByName' var='byline'>
+  <b:switch var='data:byline.name'>
+  <b:case value='share'/>
+    <b:include cond='data:post.shareUrl' name='postShareButtons'/>
+  <b:case value='comments'/>
+    <b:include cond='data:post.allowComments' name='postCommentsLink'/>
+  <b:case value='location'/>
+    <b:include cond='data:post.location' name='postLocation'/>
+  <b:case value='timestamp'/>
+    <b:include cond='not data:view.isPage' name='postTimestamp'/>
+  <b:case value='author'/>
+    <b:include name='postAuthor'/>
+  <b:case value='labels'/>
+    <b:include cond='data:post.labels' name='postLabels'/>
+  <b:case value='icons'/>
+    <b:include cond='data:post.emailPostUrl' name='emailPostIcon'/>
+  </b:switch>
+</b:includable>
+              <b:includable id='bylineRegion' var='regionItems'>
+  <b:loop values='data:regionItems' var='byline'>
+    <b:include data='byline' name='bylineByName'/>
+  </b:loop>
+</b:includable>
+              <b:includable id='comment-form' var='post'>
+                <div class='comment-form'>
+                  <a name='comment-form'/>
+                  <h4 id='comment-post-message'><data:postCommentMsg/></h4>
+                  <p><data:blogCommentMessage/></p>
+                  <data:blogTeamBlogMessage/>
+                  <a expr:href='data:post.commentFormIframeSrc' id='comment-editor-src'/>
+                  <iframe allowtransparency='true' class='blogger-iframe-colorize blogger-comment-from-post' expr:height='data:cmtIframeInitialHeight' frameborder='0' id='comment-editor' name='comment-editor' src='' width='100%'/>
+                  <data:post.cmtfpIframe/>
+                  <script type='text/javascript'>
+                    BLOG_CMT_createIframe(&#39;<data:post.appRpcRelayPath/>&#39;);
+                  </script>
+                </div>
+              </b:includable>
+              <b:includable id='commentAuthorAvatar'>
+  <div class='avatar-image-container'>
+    <img class='author-avatar' expr:src='data:comment.authorAvatarSrc' height='35' width='35'/>
+  </div>
+</b:includable>
+              <b:includable id='commentDeleteIcon' var='comment'>
+  <span expr:class='&quot;item-control &quot; + data:comment.adminClass'>
+    <b:if cond='data:showCmtPopup'>
+      <div class='goog-toggle-button'>
+        <div class='goog-inline-block comment-action-icon'/>
+      </div>
+    <b:else/>
+      <a class='comment-delete' expr:href='data:comment.deleteUrl' expr:title='data:messages.deleteComment'>
+        <img src='https://resources.blogblog.com/img/icon_delete13.gif'/>
+      </a>
+    </b:if>
+  </span>
+</b:includable>
+              <b:includable id='commentForm' var='post'>
+  <div class='comment-form'>
+    <a name='comment-form'/>
+    <h4 id='comment-post-message'><data:messages.postAComment/></h4>
+    <b:if cond='data:this.messages.blogComment != &quot;&quot;'>
+      <p><data:this.messages.blogComment/></p>
+    </b:if>
+    <b:include data='post' name='commentFormIframeSrc'/>
+    <iframe allowtransparency='allowtransparency' class='blogger-iframe-colorize blogger-comment-from-post' expr:height='data:cmtIframeInitialHeight ?: &quot;90px&quot;' frameborder='0' id='comment-editor' name='comment-editor' src='' width='100%'/>
+    <data:post.cmtfpIframe/>
+    <script type='text/javascript'>
+      BLOG_CMT_createIframe(&#39;<data:post.appRpcRelayPath/>&#39;);
+    </script>
+  </div>
+</b:includable>
+              <b:includable id='commentFormIframeSrc' var='post'>
+  <a expr:href='data:post.commentFormIframeSrc' id='comment-editor-src'/>
+</b:includable>
+              <b:includable id='commentItem' var='comment'>
+  <div class='comment' expr:id='&quot;c&quot; + data:comment.id'>
+    <b:include cond='data:blog.enabledCommentProfileImages' name='commentAuthorAvatar'/>
+
+    <div class='comment-block'>
+      <div class='comment-author'>
+        <b:if cond='data:comment.authorUrl'>
+          <b:message name='messages.authorSaidWithLink'>
+            <b:param expr:value='data:comment.author' name='authorName'/>
+            <b:param expr:value='data:comment.authorUrl' name='authorUrl'/>
+          </b:message>
+        <b:else/>
+          <b:message name='messages.authorSaid'>
+            <b:param expr:value='data:comment.author' name='authorName'/>
+          </b:message>
+        </b:if>
+      </div>
+      <div expr:class='&quot;comment-body&quot; + (data:comment.isDeleted ? &quot; deleted&quot; : &quot;&quot;)'>
+        <data:comment.body/>
+      </div>
+      <div class='comment-footer'>
+        <span class='comment-timestamp'>
+          <a expr:href='data:comment.url' title='comment permalink'>
+            <data:comment.timestamp/>
+          </a>
+          <b:include data='comment' name='commentDeleteIcon'/>
+        </span>
+      </div>
+    </div>
+  </div>
+</b:includable>
+              <b:includable id='commentList' var='comments'>
+  <div id='comments-block'>
+    <b:loop values='data:comments' var='comment'>
+      <b:include data='comment' name='commentItem'/>
+    </b:loop>
+  </div>
+</b:includable>
+              <b:includable id='commentPicker' var='post'>
+  <b:if cond='data:post.showThreadedComments'>
+    <b:include data='post' name='threadedComments'/>
+  <b:else/>
+    <b:include data='post' name='comments'/>
+  </b:if>
+</b:includable>
+              <b:includable id='comments' var='post'>
+                <b:if cond='data:post.allowComments'>
+                  <div class='comments' id='comments'>
+                    <h4><data:post.commentLabelFull/>:</h4>
+                    <b:if cond='data:post.commentPagingRequired'>
+                      <span class='paging-control-container'>
+                        <b:if cond='data:post.hasOlderLinks'>
+                          <a expr:href='data:post.oldestLinkUrl'><data:post.oldestLinkText/></a>
+                          <a expr:href='data:post.olderLinkUrl'><data:post.olderLinkText/></a>
+                        </b:if>
+                        <data:post.commentRangeText/>
+                        <b:if cond='data:post.hasNewerLinks'>
+                          <a expr:href='data:post.newerLinkUrl'><data:post.newerLinkText/></a>
+                          <a expr:href='data:post.newestLinkUrl'><data:post.newestLinkText/></a>
+                        </b:if>
+                      </span>
+                    </b:if>
+
+                    <div expr:id='data:widget.instanceId + &quot;_comments-block-wrapper&quot;'>
+                      <dl expr:class='data:post.avatarIndentClass' id='comments-block'>
+                        <b:loop values='data:post.comments' var='comment'>
+                          <dt expr:class='&quot;comment-author &quot; + data:comment.authorClass' expr:id='data:comment.anchorName'>
+                            <b:if cond='data:comment.favicon'>
+                              <img expr:src='data:comment.favicon' height='16px' style='margin-bottom:-2px;' width='16px'/>
+                            </b:if>
+                            <a expr:name='data:comment.anchorName'/>
+                            <b:if cond='data:blog.enabledCommentProfileImages'>
+                              <data:comment.authorAvatarImage/>
+                            </b:if>
+                            <b:if cond='data:comment.authorUrl'>
+                              <a expr:href='data:comment.authorUrl' rel='nofollow'><data:comment.author/></a>
+                            <b:else/>
+                              <data:comment.author/>
+                            </b:if>
+                            <data:commentPostedByMsg/>
+                          </dt>
+                          <dd class='comment-body' expr:id='data:widget.instanceId + data:comment.cmtBodyIdPostfix'>
+                            <b:if cond='data:comment.isDeleted'>
+                              <span class='deleted-comment'><data:comment.body/></span>
+                            <b:else/>
+                              <p><data:comment.body/></p>
+                            </b:if>
+                          </dd>
+                          <dd class='comment-footer'>
+                            <span class='comment-timestamp'>
+                              <a expr:href='data:comment.url' title='comment permalink'>
+                                <data:comment.timestamp/>
+                              </a>
+                            </span>
+                          </dd>
+                        </b:loop>
+                      </dl>
+                    </div>
+
+                    <p class='comment-footer'>
+                      <b:if cond='data:post.embedCommentForm'>
+                        <b:if cond='data:post.allowNewComments'>
+                          <b:include data='post' name='comment-form'/>
+                        <b:else/>
+                          <data:post.noNewCommentsText/>
+                        </b:if>
+                      <b:elseif cond='data:post.allowComments'/>
+                        <a expr:href='data:post.addCommentUrl' expr:onclick='data:post.addCommentOnclick'><data:postCommentMsg/></a>
+                      </b:if>
+                    </p>
+                  </div>
+                </b:if>
+              </b:includable>
+              <b:includable id='commentsLink'>
+  <a class='comment-link' expr:href='data:post.commentsUrl' expr:onclick='data:post.commentsUrlOnclick'>
+    <b:if cond='data:post.numberOfComments &gt; 0'>
+      <b:message name='messages.numberOfComments'>
+        <b:param expr:value='data:post.numberOfComments' name='numComments'/>
+      </b:message>
+    <b:else/>
+      <data:messages.postAComment/>
+    </b:if>
+  </a>
+</b:includable>
+              <b:includable id='commentsLinkIframe'>
+  <!-- G+ comments, no longer available. The includable is retained for backwards-compatibility. -->
+</b:includable>
+              <b:includable id='commentsTitle'>
+  <h3 class='title'><data:messages.comments/></h3>
+</b:includable>
+              <b:includable id='defaultAdUnit'>
+  <ins class='adsbygoogle' data-ad-format='auto' expr:data-ad-client='data:adClientId ?: data:blog.adsenseClientId' expr:data-ad-host='data:blog.adsenseHostId' expr:style='data:style ?: &quot;display: block;&quot;'>
+    <b:attr cond='not data:blog.analytics4' expr:value='data:blog.analyticsAccountNumber' name='data-analytics-uacct'/>
+  </ins>
+  <script>
+   (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</b:includable>
+              <b:includable id='emailPostIcon'>
+  <span class='byline post-icons'>
+    <!-- email post links -->
+    <span class='item-action'>
+      <a expr:href='data:post.emailPostUrl' expr:title='data:messages.emailPost'>
+        <b:include data='{ iconClass: &quot;touch-icon sharing-icon&quot; }' name='emailIcon'/>
+      </a>
+    </span>
+  </span>
+</b:includable>
+              <b:includable id='facebookShare'>
+  <b:with value='&quot;window.open(this.href, \&quot;_blank\&quot;, \&quot;height=430,width=640\&quot;); return false;&quot;' var='onclick'>
+    <b:include name='platformShare'/>
+  </b:with>
+</b:includable>
+              <b:includable id='feedLinks'>
+  <b:if cond='!data:view.isPost'> <!-- Blog feed links -->
+    <b:if cond='data:feedLinks'>
+      <div class='blog-feeds'>
+        <b:include data='feedLinks' name='feedLinksBody'/>
+      </div>
+    </b:if>
+  <b:else/> <!--Post feed links -->
+    <div class='post-feeds'>
+      <b:loop values='data:posts' var='post'>
+        <b:if cond='data:post.allowComments and data:post.feedLinks'>
+          <b:include data='post.feedLinks' name='feedLinksBody'/>
+        </b:if>
+      </b:loop>
+    </div>
+  </b:if>
+</b:includable>
+              <b:includable id='feedLinksBody' var='links'>
+  <div class='feed-links'>
+  <data:messages.subscribeTo/>
+  <b:loop values='data:links' var='f'>
+     <a class='feed-link' expr:href='data:f.url' expr:type='data:f.mimeType' target='_blank'><data:f.name/> (<data:f.feedType/>)</a>
+  </b:loop>
+  </div>
+</b:includable>
+              <b:includable id='footerBylines'>
+  <b:if cond='data:widgets.Blog.first.footerBylines'>
+    <b:loop index='i' values='data:widgets.Blog.first.footerBylines' var='region'>
+      <b:if cond='not data:region.items.empty'>
+        <div expr:class='&quot;post-footer-line post-footer-line-&quot; + (data:i + 1)'>
+          <b:with value='&quot;footer-&quot; + (data:i + 1)' var='regionName'>
+            <b:include data='region.items' name='bylineRegion'/>
+          </b:with>
+        </div>
+      </b:if>
+    </b:loop>
+  </b:if>
+</b:includable>
+              <b:includable id='googlePlusShare'>
+</b:includable>
+              <b:includable id='headerByline'>
+  <b:if cond='data:widgets.Blog.first.headerByline'>
+    <div class='post-header'>
+      <div class='post-header-line-1'>
+        <b:with value='&quot;header-1&quot;' var='regionName'>
+          <b:include data='data:widgets.Blog.first.headerByline.items' name='bylineRegion'/>
+        </b:with>
+      </div>
+    </div>
+  </b:if>
+</b:includable>
+              <b:includable id='homePageLink'>
+  <a class='home-link' expr:href='data:blog.homepageUrl'>
+    <data:messages.home/>
+  </a>
+</b:includable>
+              <b:includable id='iframeComments' var='post'>
+  <!-- G+ comments, no longer available. The includable is retained for backwards-compatibility. -->
+</b:includable>
+              <b:includable id='inlineAd' var='post'>
+  <b:if cond='!data:view.isPreview'>
+    <b:if cond='data:this.adCode or data:this.adClientId or data:blog.adsenseClientId'>
+      <!-- Ad -->
+      <div class='inline-ad'>
+        <b:if cond='data:this.adCode != &quot;&quot;'>
+          <data:this.adCode/>
+        <b:else/>
+          <b:include cond='data:this.adClientId or data:blog.adsenseClientId' name='defaultAdUnit'/>
+        </b:if>
+      </div>
+    </b:if>
+  <b:else/>
+    <div class='inline-ad'>
+      <div class='inline-ad-placeholder'>
+        <span><b:message name='messages.adsGoHere'/></span>
+      </div>
+    </div>
+  </b:if>
+</b:includable>
+              <b:includable id='linkShare'>
+  <b:with value='&quot;window.prompt(\&quot;Copy to clipboard: Ctrl+C, Enter\&quot;, \&quot;&quot; + data:originalUrl + &quot;\&quot;); return false;&quot;' var='onclick'>
+    <b:include name='platformShare'/>
+  </b:with>
+</b:includable>
+              <b:includable id='nextPageLink'>
+  <a class='blog-pager-older-link' expr:href='data:olderPageUrl' expr:id='data:widget.instanceId + &quot;_blog-pager-older-link&quot;' expr:title='data:messages.olderPosts'>
+    <data:messages.olderPosts/>
+  </a>
+</b:includable>
+              <b:includable id='nextprev'>
+                <div class='blog-pager' id='blog-pager'>
+                  <b:if cond='data:newerPageUrl'>
+                    <a class='blog-pager-newer-link' expr:href='data:newerPageUrl' expr:title='data:newerPageTitle'>
+                      <i class='mdi mdi-chevron-left'/> Sebelumnya
+                    </a>
+                  </b:if>
+                  <a class='home-link' expr:href='data:blog.homepageUrl'>Beranda</a>
+                  <b:if cond='data:olderPageUrl'>
+                    <a class='blog-pager-older-link' expr:href='data:olderPageUrl' expr:title='data:olderPageTitle'>
+                      Berikutnya <i class='mdi mdi-chevron-right'/>
+                    </a>
+                  </b:if>
+                </div>
+              </b:includable>
+              <b:includable id='otherSharingButton'>
+  <span class='sharing-platform-button sharing-element-other' expr:aria-label='data:messages.shareToOtherApps.escaped' expr:data-url='data:originalUrl' expr:title='data:messages.shareToOtherApps.escaped' role='menuitem' tabindex='-1'>
+    <b:with value='{key: &quot;sharingOther&quot;}' var='platform'>
+      <b:include name='sharingPlatformIcon'/>
+    </b:with>
+    <span class='platform-sharing-text'><data:messages.shareOtherApps.escaped/></span>
+  </span>
+</b:includable>
+              <b:includable id='platformShare'>
+  <a expr:class='&quot;goog-inline-block sharing-&quot; + data:platform.key' expr:data-url='data:originalUrl' expr:href='data:shareUrl + &quot;&amp;target=&quot; + data:platform.target' expr:onclick='data:onclick ? data:onclick : &quot;&quot;' expr:title='data:platform.shareMessage' target='_blank'>
+    <span class='share-button-link-text'>
+      <data:platform.shareMessage/>
+    </span>
+  </a>
+</b:includable>
+              <b:includable id='post' var='post'>
+  <div class='post'>
+    <b:include data='post' name='postMeta'/>
+    <b:include data='post' name='postTitle'/>
+    <b:include name='headerByline'/>
+    <b:if cond='data:view.isSingleItem'>
+      <b:include data='post' name='postBody'/>
+    <b:else/>
+      <b:include data='post' name='postBodySnippet'/>
+      <b:include data='post' name='postJumpLink'/>
+    </b:if>
+    <b:include data='post' name='postFooter'/>
+  </div>
+</b:includable>
+              <b:includable id='postAuthor'>
+  <span class='byline post-author vcard'>
+    <span class='post-author-label'>
+      <data:byline.label/>
+    </span>
+    <span class='fn'>
+      <b:if cond='data:post.author.profileUrl'>
+        <meta expr:content='data:post.author.profileUrl'/>
+        <a class='g-profile' expr:href='data:post.author.profileUrl' rel='author' title='author profile'>
+          <span><data:post.author.name/></span>
+        </a>
+      <b:else/>
+        <span><data:post.author.name/></span>
+      </b:if>
+    </span>
+  </span>
+</b:includable>
+              <b:includable id='postBody' var='post'>
+  <!-- If metaDescription is empty, use the post body as the schema.org description too, for G+/FB snippeting. -->
+  <div class='post-body entry-content float-container' expr:id='&quot;post-body-&quot; + data:post.id'>
+    <data:post.body/>
+  </div>
+</b:includable>
+              <b:includable id='postBodySnippet' var='post'>
+  <b:include data='post' name='postBody'/>
+</b:includable>
+              <b:includable id='postCommentsAndAd' var='post'>
+  <article class='post-outer-container'>
+    <!-- Post title and body -->
+    <div class='post-outer'>
+      <b:include data='post' name='post'/>
+    </div>
+
+    <!-- Comments -->
+    <b:include cond='data:view.isSingleItem' data='post' name='commentPicker'/>
+
+    <!-- Show ad inside post container, after comments, if single item. -->
+    <b:include cond='data:view.isSingleItem and data:post.includeAd' data='post' name='inlineAd'/>
+  </article>
+
+  <!-- Show ad outside post container (between posts) for feed pages. -->
+  <b:include cond='data:view.isMultipleItems and data:post.includeAd' data='post' name='inlineAd'/>
+</b:includable>
+              <b:includable id='postCommentsLink'>
+  <b:if cond='data:view.isMultipleItems'>
+    <span class='byline post-comment-link container'>
+      <b:include cond='data:post.commentSource != 1' name='commentsLink'/>
+    </span>
+  </b:if>
+</b:includable>
+              <b:includable id='postFooter' var='post'>
+  <div class='post-footer'>
+    <b:include name='footerBylines'/>
+    <b:include data='post' name='postFooterAuthorProfile'/>
+  </div>
+</b:includable>
+              <b:includable id='postFooterAuthorProfile' var='post'>
+  <b:if cond='data:post.author.aboutMe and data:view.isPost'>
+    <div class='author-profile'>
+      <b:if cond='data:post.author.authorPhoto.url'>
+        <img class='author-image' expr:src='data:post.author.authorPhoto.url' width='50px'/>
+        <div class='author-about'>
+          <b:include data='post' name='aboutPostAuthor'/>
+        </div>
+      <b:else/>
+        <b:include data='post' name='aboutPostAuthor'/>
+      </b:if>
+    </div>
+  </b:if>
+</b:includable>
+              <b:includable id='postHeader' var='post'>
+  <b:include name='headerByline'/>
+</b:includable>
+              <b:includable id='postJumpLink' var='post'>
+  <div class='jump-link flat-button'>
+    <a expr:href='data:post.url fragment &quot;more&quot;' expr:title='data:post.title'>
+      <b:eval expr='data:blog.jumpLinkMessage'/>
+    </a>
+  </div>
+</b:includable>
+              <b:includable id='postLabels'>
+  <span class='byline post-labels'>
+    <span class='byline-label'><data:byline.label/></span>
+    <b:loop index='i' values='data:post.labels' var='label'>
+      <a expr:href='data:label.url' rel='tag'>
+        <data:label.name/>
+      </a>
+    </b:loop>
+  </span>
+</b:includable>
+              <b:includable id='postLocation'>
+  <span class='byline post-location'>
+    <data:byline.label/>
+    <a expr:href='data:post.location.mapsUrl' target='_blank'><data:post.location.name/></a>
+  </span>
+</b:includable>
+              <b:includable id='postMeta' var='post'>
+  <b:include data='post' name='postMetadataJSON'/>
+</b:includable>
+              <b:includable id='postMetadataJSONImage'>
+  &quot;image&quot;: {
+    &quot;@type&quot;: &quot;ImageObject&quot;,
+    <b:if cond='data:post.featuredImage.isResizable'>
+    &quot;url&quot;: &quot;<b:eval expr='resizeImage(data:post.featuredImage, 1200, &quot;1200:630&quot;)'/>&quot;,
+    &quot;height&quot;: 630,
+    &quot;width&quot;: 1200
+    <b:else/>
+    &quot;url&quot;: &quot;https://blogger.googleusercontent.com/img/b/U2hvZWJveA/AVvXsEgfMvYAhAbdHksiBA24JKmb2Tav6K0GviwztID3Cq4VpV96HaJfy0viIu8z1SSw_G9n5FQHZWSRao61M3e58ImahqBtr7LiOUS6m_w59IvDYwjmMcbq3fKW4JSbacqkbxTo8B90dWp0Cese92xfLMPe_tg11g/w1200/&quot;,
+    &quot;height&quot;: 348,
+    &quot;width&quot;: 1200
+    </b:if>
+  },
+</b:includable>
+              <b:includable id='postMetadataJSONPublisher'>
+ &quot;publisher&quot;: {
+    &quot;@type&quot;: &quot;Organization&quot;,
+    &quot;name&quot;: &quot;Blogger&quot;,
+    &quot;logo&quot;: {
+      &quot;@type&quot;: &quot;ImageObject&quot;,
+      &quot;url&quot;: &quot;https://blogger.googleusercontent.com/img/b/U2hvZWJveA/AVvXsEgfMvYAhAbdHksiBA24JKmb2Tav6K0GviwztID3Cq4VpV96HaJfy0viIu8z1SSw_G9n5FQHZWSRao61M3e58ImahqBtr7LiOUS6m_w59IvDYwjmMcbq3fKW4JSbacqkbxTo8B90dWp0Cese92xfLMPe_tg11g/h60/&quot;,
+      &quot;width&quot;: 206,
+      &quot;height&quot;: 60
+    }
+  },
+</b:includable>
+              <b:includable id='postPagination'>
+  <div class='blog-pager container' id='blog-pager'>
+    <b:include cond='data:newerPageUrl' name='previousPageLink'/>
+    <b:include cond='data:olderPageUrl' name='nextPageLink'/>
+    <b:include cond='data:view.url != data:blog.homepageUrl' name='homePageLink'/>
+  </div>
+</b:includable>
+              <b:includable id='postReactions'>
+  <!-- Reaction feature no longer available. The includable is retained for backwards-compatibility. -->
+</b:includable>
+              <b:includable id='postShareButtons'>
+  <div class='byline post-share-buttons goog-inline-block'>
+    <b:with value='data:sharingId ?: ((data:widget.instanceId ?: &quot;sharing&quot;) + &quot;-&quot; + (data:regionName ?: &quot;byline&quot;) + &quot;-&quot; + data:post.id)' var='sharingId'>
+      <!-- Note: 'sharingButtons' includable is from the default Sharing widget markup. -->
+      <b:include data='{                                                sharingId: data:sharingId,                                                originalUrl: data:post.url,                                                platforms: data:this.sharing.platforms,                                                shareUrl: data:post.shareUrl,                                                shareTitle: data:post.title,                                              }' name='sharingButtons'/>
+    </b:with>
+  </div>
+</b:includable>
+              <b:includable id='postTimestamp'>
+  <span class='byline post-timestamp'>
+    <data:byline.label/>
+    <b:if cond='data:post.url'>
+      <meta expr:content='data:post.url.canonical'/>
+      <a class='timestamp-link' expr:href='data:post.url' rel='bookmark' title='permanent link'>
+        <time class='published' expr:datetime='data:post.date.iso8601' expr:title='data:post.date.iso8601'>
+          <data:post.date/>
+        </time>
+      </a>
+    </b:if>
+  </span>
+</b:includable>
+              <b:includable id='postTitle' var='post'>
+  <a expr:name='data:post.id'/>
+  <b:if cond='data:post.title != &quot;&quot;'>
+    <h3 class='post-title entry-title'>
+      <b:if cond='data:post.link or (data:post.url and data:view.url != data:post.url)'>
+        <a expr:href='data:post.link ?: data:post.url'><data:post.title/></a>
+      <b:else/>
+        <data:post.title/>
+      </b:if>
+    </h3>
+  </b:if>
+</b:includable>
+              <b:includable id='previousPageLink'>
+  <a class='blog-pager-newer-link' expr:href='data:newerPageUrl' expr:id='data:widget.instanceId + &quot;_blog-pager-newer-link&quot;' expr:title='data:messages.newerPosts'>
+    <data:messages.newerPosts/>
+  </a>
+</b:includable>
+              <b:includable id='sharingButton'>
+  <span expr:aria-label='data:platform.shareMessage' expr:class='&quot;sharing-platform-button sharing-element-&quot; + data:platform.key' expr:data-href='data:shareUrl + &quot;&amp;target=&quot; + data:platform.target' expr:data-url='data:originalUrl' expr:title='data:platform.shareMessage' role='menuitem' tabindex='-1'>
+    <b:include name='sharingPlatformIcon'/>
+    <span class='platform-sharing-text'><data:platform.name/></span>
+  </span>
+</b:includable>
+              <b:includable id='sharingButtonContent'>
+  <div class='flat-icon-button ripple'>
+    <b:include name='shareIcon'/>
+  </div>
+</b:includable>
+              <b:includable id='sharingButtons'>
+  <div class='sharing' expr:aria-owns='&quot;sharing-popup-&quot; + data:sharingId' expr:data-title='data:shareTitle'>
+    <button class='sharing-button touch-icon-button' expr:aria-controls='&quot;sharing-popup-&quot; + data:sharingId' expr:aria-label='data:messages.share.escaped' expr:id='&quot;sharing-button-&quot; + data:sharingId' role='button'>
+      <b:include name='sharingButtonContent'/>
+    </button>
+    <b:include name='sharingButtonsMenu'/>
+  </div>
+</b:includable>
+              <b:includable id='sharingButtonsMenu'>
+  <div class='share-buttons-container'>
+    <ul aria-hidden='true' class='share-buttons hidden' expr:aria-label='data:messages.share.escaped' expr:id='&quot;sharing-popup-&quot; + data:sharingId' role='menu'>
+      <b:loop values='(data:platforms ?: data:blog.sharing.platforms) filter (p =&gt; p.key not in {&quot;blogThis&quot;})' var='platform'>
+        <li>
+          <b:include name='sharingButton'/>
+        </li>
+      </b:loop>
+      <li aria-hidden='true' class='hidden'>
+        <b:include name='otherSharingButton'/>
+      </li>
+    </ul>
+  </div>
+</b:includable>
+              <b:includable id='sharingPlatformIcon'>
+  <b:include data='{ iconClass: (&quot;touch-icon sharing-&quot; + data:platform.key) }' expr:name='data:platform.key + &quot;Icon&quot;'/>
+</b:includable>
+              <b:includable id='status-message'>
+                <b:if cond='data:navMessage'>
+                  <div class='status-msg-wrap'>
+                    <div class='status-msg-body'>
+                      <data:navMessage/>
+                    </div>
+                  </div>
+                  <div style='clear: both;'/>
+                </b:if>
+              </b:includable>
+              <b:includable id='threadedCommentForm' var='post'>
+  <div class='comment-form'>
+    <a name='comment-form'/>
+    <h4 id='comment-post-message'><data:messages.postAComment/></h4>
+    <b:if cond='data:this.messages.blogComment != &quot;&quot;'>
+      <p><data:this.messages.blogComment/></p>
+    </b:if>
+    <b:include data='post' name='commentFormIframeSrc'/>
+    <iframe allowtransparency='allowtransparency' class='blogger-iframe-colorize blogger-comment-from-post' expr:height='data:cmtIframeInitialHeight ?: &quot;90px&quot;' frameborder='0' id='comment-editor' name='comment-editor' src='' width='100%'/>
+    <data:post.cmtfpIframe/>
+    <script type='text/javascript'>
+      BLOG_CMT_createIframe(&#39;<data:post.appRpcRelayPath/>&#39;);
+    </script>
+  </div>
+</b:includable>
+              <b:includable id='threadedCommentJs' var='post'>
+  <script async='async' expr:src='data:post.commentSrc' type='text/javascript'/>
+  <b:template-script inline='true' name='threaded_comments'/>
+  <script type='text/javascript'>
+    blogger.widgets.blog.initThreadedComments(
+        <data:post.commentJso/>,
+        <data:post.commentMsgs/>,
+        <data:post.commentConfig/>);
+  </script>
+</b:includable>
+              <b:includable id='threadedComments' var='post'>
+  <section class='comments threaded' expr:data-embed='data:post.embedCommentForm' expr:data-num-comments='data:post.numberOfComments' id='comments'>
+    <a name='comments'/>
+
+    <b:include name='commentsTitle'/>
+
+    <div class='comments-content'>
+      <b:if cond='data:post.embedCommentForm'>
+        <b:include data='post' name='threadedCommentJs'/>
+      </b:if>
+      <div id='comment-holder'>
+         <data:post.commentHtml/>
+      </div>
+    </div>
+
+    <p class='comment-footer'>
+      <b:if cond='data:post.allowNewComments'>
+        <b:include data='post' name='threadedCommentForm'/>
+      <b:else/>
+        <data:post.noNewCommentsText/>
+      </b:if>
+      <b:if cond='data:post.showManageComments'>
+        <b:include data='post' name='manageComments'/>
+      </b:if>
+    </p>
+
+    <b:if cond='data:showCmtPopup'>
+      <div id='comment-popup'>
+        <iframe allowtransparency='allowtransparency' frameborder='0' id='comment-actions' name='comment-actions' scrolling='no'>
+        </iframe>
+      </div>
+    </b:if>
+  </section>
+</b:includable>
+              <b:includable id='tooltipCss'>
+  <style>
+    .post-body a.b-tooltip-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .post-body a.b-tooltip-container .b-tooltip {
+      display: block !important;
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translate(-20%, 1px);
+      visibility: hidden;
+      opacity: 0;
+      z-index: 1;
+      transition: opacity 0.2s ease-in-out;
+    }
+
+    .post-body a.b-tooltip-container .b-tooltip iframe {
+      width: 200px;
+      height: 198px;
+      max-width: none;
+      border: none;
+      border-radius: 20px;
+      box-shadow: 1px 1px 3px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (hover: hover) {
+      .post-body a.b-tooltip-container:hover .b-tooltip {
+        visibility: visible;
+        opacity: 1;
+      }
+    }
+  </style>
+</b:includable>
+            </b:widget>
+          </b:section>
+
+          <b:section class='sidebar-right-section' id='sidebar-right' name='Sidebar Kanan' showaddelement='yes'/>
+
+        </div>
+
+        <footer class='footer'>
+          <div class='d-sm-flex justify-content-center justify-content-sm-between'>
+            <span class='text-muted text-center text-sm-left d-block d-sm-inline-block'>
+              PT. <a href='https://www.zaynayanstore.com/' target='_blank'>Zaynayan Digital Solutions</a> from Sparks To Solutions
+            </span>
+            <span class='float-none float-sm-end d-block mt-1 mt-sm-0 text-center'>
+              Copyright &#169; 2026. All rights reserved.
+            </span>
+          </div>
+        </footer>
+
+      </div><!-- /main-panel -->
+
+    </div><!-- /page-body-wrapper -->
+
+  </div><!-- /container-scroller -->
+
+  <b:section class='footer-section' id='footer-3' maxwidgets='1' name='Footer' showaddelement='no'>
+    <b:widget id='Attribution1' locked='true' title='' type='Attribution'>
+      <b:widget-settings>
+        <b:widget-setting name='copyright'/>
+      </b:widget-settings>
+      <b:includable id='main'>
+    <div class='widget-content' style='text-align: center;'>
+      <b:if cond='data:attribution != &quot;&quot;'>
+       <data:attribution/>
+      </b:if>
+    </div>
+
+    <b:include name='quickedit'/>
+  </b:includable>
+    </b:widget>
+  </b:section>
+
+  <!-- ============================================================
+       TAHAP 6: SCRIPTS STAR ADMIN 2 via jsDelivr
+       ============================================================ -->
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/vendors/js/vendor.bundle.base.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/vendors/chart.js/chart.umd.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/js/off-canvas.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/js/template.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/js/settings.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/js/hoverable-collapse.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v1.0.0/assets/js/todolist.js'/>
+
+  <!-- GITHUB TARGET: js/zds/layout/ui-init.js | FITUR: Loading overlay, datepicker, fallback collapse, dan sidebar drawer. -->
+  <!-- ============================================================
+       TAHAP 6: INISIALISASI TAMBAHAN
+       ============================================================ -->
+  <script>
+    // <![CDATA[
+    (function() {
+      // Hapus loading overlay setelah halaman siap
+      window.addEventListener('load', function() {
+        document.body.classList.remove('loading');
+      });
+
+      // Inisialisasi datepicker navbar
+      if (window.jQuery && jQuery.fn.datepicker) {
+        jQuery(function($) {
+          $('#navbar-datepicker').datepicker({
+            format: 'dd MM yyyy',
+            autoclose: true,
+            todayHighlight: true
+          });
+        });
+      }
+
+      // Fallback: toggle collapse menu jika hoverable-collapse.js tidak jalan
+      document.addEventListener('DOMContentLoaded', function() {
+        var collapseLinks = document.querySelectorAll('.sidebar .nav-link[data-bs-toggle="collapse"]');
+        collapseLinks.forEach(function(link) {
+          link.addEventListener('click', function(e) {
+            // Hanya jalankan jika Bootstrap tidak tersedia
+            if (typeof bootstrap === 'undefined') {
+              e.preventDefault();
+              var target = document.querySelector(link.getAttribute('href'));
+              if (target) {
+                var isOpen = target.classList.contains('show');
+                // Tutup semua submenu
+                document.querySelectorAll('.sidebar .collapse.show').forEach(function(el) {
+                  el.classList.remove('show');
+                });
+                if (!isOpen) {
+                  target.classList.add('show');
+                  link.setAttribute('aria-expanded', 'true');
+                } else {
+                  link.setAttribute('aria-expanded', 'false');
+                }
+              }
+            }
+          });
+        });
+      });
+
+      // Sidebar mobile = sidebar yang sama, tampil sebagai laci (drawer) dari kanan
+      document.addEventListener('DOMContentLoaded', function() {
+        var btn = document.getElementById('mobileSidebarToggle');
+        var bar = document.getElementById('sidebar');
+        if (!btn || !bar) return;
+        var back = document.createElement('div');
+        back.className = 'zds-backdrop';
+        document.body.appendChild(back);
+        function set(open) {
+          bar.classList.toggle('active', open);
+          back.classList.toggle('show', open);
+          document.body.classList.toggle('zds-drawer-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        btn.setAttribute('aria-controls', 'sidebar');
+        btn.addEventListener('click', function(e) { e.preventDefault(); set(!bar.classList.contains('active')); });
+        back.addEventListener('click', function() { set(false); });
+        document.addEventListener('keydown', function(e) { if (e.key === 'Escape') set(false); });
+      });
+    })();
+    // ]]>
+  </script>
+
+  <!-- GITHUB TARGET: js/zds/layout/sidebar-persistence.js | FITUR: Simpan/pulihkan status sidebar menggunakan localStorage. -->
+  <script>
+  // <![CDATA[
+  (function() {
+    'use strict';
+
+    function initSidebarPersistence() {
+      // Class ada di <body>, bukan di #sidebar
+      var body = document.body;
+      var toggleBtn = document.querySelector('.navbar-brand-wrapper [data-bs-toggle="minimize"]')
+                   || document.querySelector('[data-bs-toggle="minimize"]');
+
+      if (!toggleBtn) {
+        console.warn('[SidebarPersist] Tombol toggle tidak ditemukan');
+        return;
+      }
+
+      // 1. RESTORE: terapkan class ke <body> saat halaman dimuat
+      var saved = localStorage.getItem('sidebar-collapsed');
+      console.log('[SidebarPersist] Nilai tersimpan:', saved);
+      if (saved === 'true' && !document.documentElement.classList.contains('is-mobile-view')) {
+        body.classList.add('sidebar-icon-only');
+        console.log('[SidebarPersist] Class sidebar-icon-only DITERAPKAN ke <body>');
+      }
+
+      // 2. SAVE: simpan state setiap kali class di <body> berubah
+      if (window.MutationObserver) {
+        var observer = new MutationObserver(function(mutations) {
+          mutations.forEach(function(m) {
+            if (m.attributeName === 'class') {
+              var isCollapsed = body.classList.contains('sidebar-icon-only');
+              var current = localStorage.getItem('sidebar-collapsed');
+              var newVal = isCollapsed ? 'true' : 'false';
+              if (current !== newVal) {
+                localStorage.setItem('sidebar-collapsed', newVal);
+                console.log('[SidebarPersist] Disimpan:', newVal);
+              }
+            }
+          });
+        });
+        observer.observe(body, { attributes: true, attributeFilter: ['class'] });
+        console.log('[SidebarPersist] MutationObserver terpasang di <body>');
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSidebarPersistence);
+    } else {
+      initSidebarPersistence();
+    }
+  })();
+  // ]]>
+  </script>
+
+  <!-- GITHUB TARGET: js/zds/navigation/menu-builder.js | FITUR: Bangun sidebar, kartu menu, tab, breadcrumb, dan cache menu. -->
+  <script>
+  // <![CDATA[
+  (function () {
+    var KEY = 'zds-menu-v2', MENU = '/p/menu.html', path = location.pathname;
+    if (path.indexOf('/p/') === 0) document.body.classList.add('zds-page');
+    var gt = document.getElementById('zds-greet'), dt = document.getElementById('zds-date'), now = new Date(), h = now.getHours();
+    if (gt) gt.textContent = h < 4 ? 'Selamat malam' : h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
+    if (dt) dt.value = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    if (path === '/') { var dash = document.getElementById('zds-dash'); if (dash) dash.classList.add('active'); }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function rel(a) { return new URL(a.getAttribute('href'), location.href).pathname; }
+    function fetchText(url, n) {
+      n = n || 0;
+      return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+        if (r.ok) return r.text();
+        if ((r.status === 503 || r.status === 429) && n < 2)
+          return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); })
+            .then(function () { return fetchText(url, n + 1); });
+        throw new Error(url + ' ' + r.status);
+      });
+    }
+    function page(url) {
+      return fetchText(url).then(function (t) { return new DOMParser().parseFromString(t, 'text/html'); });
+    }
+
+    function readGroup(a, doc, sec) {
+      var g = doc.querySelector('.zds-group');
+      if (!g) return null;
+      var icon = 'mdi-folder', col = 4, d = g.querySelector('.zds-desc');
+      String(g.className).split(/\s+/).forEach(function (c) {
+        var m = c.match(/^zds-col-(4|6|12)$/);
+        if (/^mdi-/.test(c)) icon = c;
+        if (m) col = +m[1];
+      });
+      return {
+        t: a.textContent.trim(), u: rel(a), sec: sec || '', icon: icon, col: col,
+        d: d ? d.textContent.trim() : '',
+        items: [].map.call(g.querySelectorAll('.zds-items li a'), function (x) {
+          return { t: x.textContent.trim(), u: rel(x) };
+        })
+      };
+    }
+
+    function load(cached) {
+      return page(MENU).then(function (doc) {
+        var failed = false, sec = '', jobs = [];
+        [].forEach.call(doc.querySelectorAll('.zds-menu h3, .zds-menu li > a'), function (n) {
+          if (n.tagName === 'H3') sec = n.textContent.trim(); else jobs.push({ a: n, sec: sec });
+        });
+        return Promise.all(jobs.map(function (j) {
+          return page(rel(j.a)).then(function (d) { return readGroup(j.a, d, j.sec); })
+            .catch(function () {
+              failed = true;
+              var old = (cached || []).filter(function (c) { return c.u === rel(j.a); })[0];
+              return old ? Object.assign({}, old, { sec: j.sec }) : null;
+            });
+        })).then(function (arr) { return { groups: arr.filter(Boolean), failed: failed }; });
+      });
+    }
+
+    function sideGroup(g, pre, parent) {
+      var id = pre + g.u.replace(/\W+/g, '-');
+      var open = g.u === path || g.items.some(function (i) { return i.u === path; });
+      function li(t, u) {
+        return '<li class="nav-item"><a class="nav-link' + (u === path ? ' active' : '') +
+          '" href="' + u + '">' + esc(t) + '</a></li>';
+      }
+      return '<li class="nav-item zds-dyn"><a class="nav-link" data-bs-toggle="collapse" href="#' + id +
+        '" aria-expanded="' + open + '" aria-controls="' + id + '"><i class="menu-icon mdi ' + g.icon +
+        '"></i><span class="menu-title">' + esc(g.t) + '</span><i class="menu-arrow"></i></a>' +
+        '<div class="collapse' + (open ? ' show' : '') + '" id="' + id + '"' +
+        (parent ? ' data-bs-parent="' + parent + '"' : '') + '><ul class="nav flex-column sub-menu">' +
+        li('Ringkasan', g.u) + g.items.map(function (i) { return li(i.t, i.u); }).join('') +
+        '</ul></div></li>';
+    }
+
+    function renderSide(groups) {
+    var d = document.querySelector('nav.sidebar > ul.nav');
+    if (!d) return;
+    [].forEach.call(d.querySelectorAll('.zds-dyn'), function (n) { n.remove(); });
+    var last = null;
+    d.insertAdjacentHTML('beforeend', groups.map(function (g) {
+      var h = '';
+      if (g.sec !== last) { last = g.sec; if (g.sec) h = '<li class="nav-item nav-category zds-dyn">' + esc(g.sec) + '</li>'; }
+      return h + sideGroup(g, 'dyn-', '');
+    }).join(''));
+  }
+
+  function renderCards(groups, targetId, sectionName) {
+      var host = document.getElementById(targetId);
+      if (!host) return;
+
+      var selected = groups.filter(function (g) {
+        return g.sec === sectionName;
+      });
+
+      host.innerHTML = selected.map(function (g) {
+        return '<div class="col-12' + (g.col === 12 ? '' : ' col-lg-' + g.col) + ' grid-margin stretch-card">' +
+          '<div class="card card-rounded zds-card"><div class="card-body">' +
+          '<div class="d-flex align-items-center justify-content-between mb-2"><div class="d-flex align-items-center">' +
+          '<span class="zds-icon me-3"><i class="mdi ' + g.icon + '"></i></span>' +
+          '<h4 class="card-title card-title-dash mb-0"><a href="' + g.u + '">' + esc(g.t) + '</a></h4></div>' +
+          '<span class="badge badge-opacity-primary">' + g.items.length + ' platform</span></div>' +
+          '<p class="text-muted small mb-3">' + esc(g.d) + '</p><div class="zds-links">' +
+          g.items.map(function (i) {
+            return '<a class="btn btn-outline-primary btn-sm" href="' + i.u + '">' + esc(i.t) + '</a>';
+          }).join('') + '</div></div></div></div>';
+      }).join('');
+    }
+
+    function initHomeTabs() {
+      var root = document.getElementById('zds-home-tabs');
+      if (!root || root.getAttribute('data-zds-initialized') === 'true') return;
+      root.setAttribute('data-zds-initialized', 'true');
+
+      root.addEventListener('click', function (e) {
+        var tab = e.target.closest('[data-zds-tab-target]');
+        if (!tab || !root.contains(tab)) return;
+
+        var targetId = tab.getAttribute('data-zds-tab-target');
+        var pane = document.getElementById(targetId);
+        var content = document.getElementById('zds-home-tab-content');
+        if (!pane || !content) return;
+
+        [].forEach.call(root.querySelectorAll('[data-zds-tab-target]'), function (button) {
+          var active = button === tab;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-selected', active ? 'true' : 'false');
+          button.setAttribute('tabindex', active ? '0' : '-1');
+        });
+
+        [].forEach.call(content.querySelectorAll('.tab-pane'), function (item) {
+          var active = item === pane;
+          item.classList.toggle('active', active);
+          item.hidden = !active;
+        });
+      });
+
+      // Kondisi awal selalu Overview, termasuk saat halaman pertama kali dimuat.
+      var firstTab = root.querySelector('[data-zds-tab-target="zds-pane-overview"]');
+      if (firstTab) firstTab.click();
+    }
+    function crumbs(groups) {
+      var host = document.querySelector('.content-wrapper'), g, it;
+      if (path.indexOf('/p/') !== 0 || !host || host.querySelector('.zds-crumb')) return;
+      groups.some(function (x) {
+        it = x.items.filter(function (i) { return i.u === path; })[0];
+        if (x.u === path || it) { g = x; return true; }
+      });
+      if (!g) return;
+      host.insertAdjacentHTML('afterbegin', '<nav class="zds-crumb"><a href="/">Dashboard</a> / ' +
+        (it ? '<a href="' + g.u + '">' + esc(g.t) + '</a> / ' + esc(it.t) : esc(g.t)) + '</nav>');
+    }
+
+    function paint(groups) {
+    renderSide(groups);
+    renderCards(groups, 'zds-workspace-cards', 'Ruang Kerja');
+    renderCards(groups, 'zds-settings-cards', 'Pengaturan & Akun');
+    initHomeTabs();
+    crumbs(groups);
+    [].forEach.call(document.querySelectorAll('.zds-fallback'), function (n) { n.remove(); });
+  }
+
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (cached && cached.length) paint(cached);
+
+    load(cached).then(function (res) {
+      var groups = res.groups;
+      if (!groups.length) return;
+      var s = JSON.stringify(groups);
+      if (JSON.stringify(cached) === s) return;
+      if (!res.failed) { try { localStorage.setItem(KEY, s); } catch (e) {} }
+      paint(groups);
+    }).catch(function (e) { console.warn('[ZDS-Menu]', e); });
+  })();
+  // ]]>
+  </script>
+
+  <!-- GITHUB TARGET: js/zds/core/supabase-client.js | FITUR: Inisialisasi satu Supabase client global dan facade ZDSAuth. -->
+  <!-- ============================================================
+       ZDS SUPABASE &#8212; GLOBAL CLIENT & AUTH MANAGER
+       ============================================================ -->
+
+  <script src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js' type='text/javascript'/>
+
+  <script type='text/javascript'>
+  // <![CDATA[
+  (function (window) {
+    'use strict';
+
+    // Cegah inisialisasi ganda
+    if (window.zdsSupabase && window.ZDSAuth) {
+      return;
+    }
+
+    // Konfigurasi proyek Supabase
+    var SUPABASE_URL = 'https://pkxkwcttznowjknwknox.supabase.co';
+
+    // Publishable key — aman digunakan pada frontend
+    var SUPABASE_KEY = 'sb_publishable_buUNj1hCKTxiHXtwJCnVvg_ariPk_Vo';
+
+    // Pastikan SDK berhasil dimuat
+    if (!window.supabase || !window.supabase.createClient) {
+      console.error('[ZDS Auth] Supabase SDK gagal dimuat.');
+      return;
+    }
+
+    // Buat satu client global
+    var client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY,
+      {
+        auth: {
+          autoRefreshToken: true,
+          persistSession: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
+
+    // Simpan client secara global
+    window.zdsSupabase = client;
+
+    // Pengelola autentikasi global
+    window.ZDSAuth = {
+
+      // Ambil sesi login saat ini
+      getSession: function () {
+        return client.auth.getSession();
+      },
+
+      // Ambil informasi pengguna yang sedang login
+      getUser: function () {
+        return client.auth.getUser();
+      },
+
+      // Login menggunakan email dan password
+      signIn: function (email, password) {
+        return client.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+      },
+
+      // Logout dari Supabase
+      signOut: function () {
+        return client.auth.signOut();
+      },
+
+      // Dengarkan perubahan status autentikasi
+      onAuthStateChange: function (callback) {
+        return client.auth.onAuthStateChange(callback);
+      }
+
+    };
+
+    console.log('[ZDS Auth] Supabase client berhasil diinisialisasi.');
+
+  })(window);
+  // ]]>
+  </script>
+
+  <!-- GITHUB TARGET: js/zds/auth/logout.js | FITUR: Logout Supabase dan redirect ke halaman login. -->
+  <!-- ============================================================
+       ZDS GLOBAL LOGOUT HANDLER
+       ============================================================ -->
+
+  <script type='text/javascript'>
+  // <![CDATA[
+  (function (window, document) {
+    'use strict';
+
+    document.addEventListener('click', async function (event) {
+      var button = event.target.closest('#zds-logout-button');
+
+      if (!button) return;
+
+      event.preventDefault();
+
+      if (!window.ZDSAuth) {
+        alert('Sistem autentikasi belum tersedia.');
+        return;
+      }
+
+      // Cegah klik berulang
+      if (button.dataset.processing === 'true') return;
+
+      button.dataset.processing = 'true';
+
+      var originalText = button.innerHTML;
+      button.innerHTML = 'Memproses keluar...';
+
+      try {
+        var result = await window.ZDSAuth.signOut();
+
+        if (result.error) {
+          throw result.error;
+        }
+
+        // Arahkan kembali ke halaman Login
+        window.location.replace('/p/login.html');
+
+      } catch (error) {
+        console.error('[ZDS Logout] Gagal keluar:', error);
+
+        alert('Gagal keluar dari portal. Silakan coba kembali.');
+
+        button.dataset.processing = 'false';
+        button.innerHTML = originalText;
+      }
+    });
+
+  })(window, document);
+  // ]]>
+  </script>
+
+  <!-- GITHUB TARGET: js/zds/auth/guard.js | FITUR: Validasi sesi, verifikasi user, redirect, dan buka portal. -->
+  <!-- ============================================================
+       ZDS GLOBAL AUTHENTICATION GUARD
+       ============================================================ -->
+
+  <script type='text/javascript'>
+  // <![CDATA[
+  (function (window, document) {
+    'use strict';
+
+    var LOGIN_PATH = '/p/login.html';
+
+    // Normalisasi URL halaman
+    var currentPath = window.location.pathname
+      .replace(/\/+$/, '')
+      .toLowerCase() || '/';
+
+    // Halaman Login dikecualikan dari Global Guard
+    // Pemeriksaan sesi pada halaman Login ditangani
+    // oleh kode Login yang sudah kita buat.
+    if (currentPath === LOGIN_PATH) {
+      document.documentElement.classList.remove('zds-auth-pending');
+      return;
+    }
+
+    var redirected = false;
+
+    // Arahkan pengguna yang tidak memiliki sesi ke Login
+    function redirectToLogin() {
+      if (redirected) return;
+
+      redirected = true;
+      window.location.replace(LOGIN_PATH);
+    }
+
+    // Tampilkan halaman setelah autentikasi berhasil
+    function unlockPortal() {
+      document.documentElement.classList.remove('zds-auth-pending');
+      document.documentElement.classList.add('zds-auth-ready');
+    }
+
+    // Pastikan Supabase Auth tersedia
+    if (
+      !window.ZDSAuth ||
+      typeof window.ZDSAuth.getSession !== 'function' ||
+      typeof window.ZDSAuth.getUser !== 'function' ||
+      typeof window.ZDSAuth.onAuthStateChange !== 'function'
+    ) {
+      console.error('[ZDS Guard] Supabase Auth tidak tersedia.');
+      redirectToLogin();
+      return;
+    }
+
+    // Pantau perubahan status autentikasi
+    window.ZDSAuth.onAuthStateChange(function (event, session) {
+
+      // Jika pengguna logout, kembali ke halaman Login
+      if (event === 'SIGNED_OUT') {
+        redirectToLogin();
+      }
+
+    });
+
+    // Periksa sesi yang tersimpan
+    window.ZDSAuth.getSession()
+      .then(function (result) {
+
+        if (result.error) {
+          throw result.error;
+        }
+
+        var session = result.data && result.data.session;
+
+        // Tidak ada sesi aktif
+        if (!session) {
+          redirectToLogin();
+          return null;
+        }
+
+        // Verifikasi pengguna melalui Supabase Auth
+        return window.ZDSAuth.getUser();
+
+      })
+      .then(function (result) {
+
+        // Proses dihentikan karena tidak ada sesi
+        if (!result) return;
+
+        if (result.error || !result.data || !result.data.user) {
+          redirectToLogin();
+          return;
+        }
+
+        // Pengguna terverifikasi, buka portal
+        unlockPortal();
+
+        console.log('[ZDS Guard] Autentikasi berhasil.');
+
+      })
+      .catch(function (error) {
+
+        console.error('[ZDS Guard] Pemeriksaan gagal:', error);
+
+        // Gagal memverifikasi berarti akses ditolak
+        redirectToLogin();
+
+      });
+
+  })(window, document);
+  // ]]>
+  </script>
+
+  <!-- GITHUB TARGET: js/zds/features/overview.js | FITUR: Seluruh lifecycle Overview: READ, CREATE, UPDATE, DELETE, validasi, modal, pencarian/pagination bila ditambahkan, dan tooltip. Tetap satu file saat ekstraksi awal karena fungsi-fungsinya berbagi scope. -->
+  <!-- ============================================================
+       ZDS OVERVIEW &#8212; SUPABASE READ
+       ============================================================ -->
+
+  <script type='text/javascript'>
+  // <![CDATA[
+  (function (window, document) {
+    'use strict';
+
+    function initializeOverview() {
+      var tbody = document.getElementById('zds-service-tbody');
+      var info = document.getElementById('zds-service-info');
+
+      // Hanya bekerja pada Dashboard utama
+      if (!tbody || !window.zdsSupabase) return;
+
+      var tableBody = tbody;
+
+      // GITHUB TARGET: js/zds/features/overview.js
+      // FITUR: Pembukaan modal bersama untuk mode Tambah dan Edit.
+      // GITHUB TARGET: js/zds/features/overview.js
+      // FITUR: Modal bersama untuk mode Tambah dan Edit.
+      // =========================================
+      // ZDS OVERVIEW — BUKA MODAL TAMBAH / EDIT
+      // =========================================
+
+      var addButton = document.getElementById('zds-service-add');
+      var serviceModalElement = document.getElementById('zds-service-modal');
+      var serviceForm = document.getElementById('zds-service-form');
+      var modalTitle = document.getElementById('zds-service-modal-title');
+      var statusWrapper = document.getElementById('zds-service-status-wrapper');
+      var statusField = document.getElementById('zds-service-status');
+      var saveButton = document.getElementById('zds-service-save');
+
+      var serviceModal = null;
+
+      // Mode form dan ID layanan yang sedang diedit
+      var serviceMode = 'create';
+      var editingServiceId = null;
+
+      if (
+        addButton &&
+        serviceModalElement &&
+        serviceForm &&
+        window.bootstrap &&
+        window.bootstrap.Modal
+      ) {
+        serviceModal = bootstrap.Modal.getOrCreateInstance(
+          serviceModalElement
+        );
+
+        // =====================================
+        // MODE TAMBAH LAYANAN
+        // =====================================
+
+        addButton.disabled = false;
+
+        addButton.addEventListener('click', function () {
+
+          serviceMode = 'create';
+          editingServiceId = null;
+
+          serviceForm.reset();
+
+          modalTitle.textContent = 'Tambah Layanan';
+
+          statusWrapper.classList.add('d-none');
+          statusField.value = 'true';
+
+          document.getElementById(
+            'zds-service-interval'
+          ).value = '30';
+
+          saveButton.innerHTML =
+            '<i class="mdi mdi-content-save me-1"></i> Simpan';
+
+          saveButton.disabled = true;
+
+          hideServiceFormMessage();
+
+          fields.forEach(function (config) {
+            var field = document.getElementById(config.id);
+            var feedback = fieldFeedback[config.id];
+
+            touchedFields[config.id] = false;
+
+            if (field) {
+              field.classList.remove('is-invalid');
+              field.setCustomValidity('');
+            }
+
+            if (feedback) {
+              feedback.textContent = '';
+              feedback.style.display = 'none';
+            }
+          });
+
+          validateServiceForm();
+
+          serviceModal.show();
+        });
+
+      } else {
+        console.error(
+          '[ZDS Overview] Komponen modal Tambah/Edit Layanan tidak tersedia.'
+        );
+      }
+
+      // =====================================
+      // MODE EDIT LAYANAN
+      // =====================================
+
+      function openEditService(item) {
+
+        if (!serviceModal || !item || !item.id) {
+          console.error(
+            '[ZDS EDIT] Modal atau ID layanan tidak tersedia.',
+            item
+          );
+          return;
+        }
+
+        serviceMode = 'edit';
+        editingServiceId = item.id;
+
+        serviceForm.reset();
+
+        // Isi data layanan ke form
+        document.getElementById('zds-service-name').value =
+          item.layanan || '';
+
+        document.getElementById('zds-service-email').value =
+          item.email || '';
+
+        document.getElementById('zds-service-description').value =
+          item.deskripsi || '';
+
+        document.getElementById('zds-service-url').value =
+          item.url || '';
+
+        document.getElementById('zds-service-last-accessed').value =
+          item.terakhir_diakses || '';
+
+        document.getElementById('zds-service-interval').value =
+          item.interval_pemeriksaan_hari || 30;
+
+        // Tampilkan status hanya pada mode Edit
+        statusWrapper.classList.remove('d-none');
+
+        statusField.value = item.status ? 'true' : 'false';
+
+        modalTitle.textContent = 'Edit Layanan';
+
+        saveButton.innerHTML =
+          '<i class="mdi mdi-content-save me-1"></i> Perbarui';
+
+        hideServiceFormMessage();
+
+        // Bersihkan status validasi sebelumnya
+        fields.forEach(function (config) {
+          var field = document.getElementById(config.id);
+          var feedback = fieldFeedback[config.id];
+
+          touchedFields[config.id] = false;
+
+          if (field) {
+            field.classList.remove('is-invalid');
+            field.setCustomValidity('');
+          }
+
+          if (feedback) {
+            feedback.textContent = '';
+            feedback.style.display = 'none';
+          }
+        });
+
+        validateServiceForm();
+
+        console.log(
+          '[ZDS EDIT] Membuka layanan:',
+          item.layanan,
+          '| ID:',
+          item.id
+        );
+
+        serviceModal.show();
+      }
+
+      // GITHUB TARGET: js/zds/features/overview.js
+      // FITUR: Validasi nama, email, deskripsi, URL, tanggal, dan interval.
+      // GITHUB TARGET: js/zds/features/overview.js
+      // FITUR: Validasi nama, email, deskripsi, URL, tanggal, dan interval.
+      // =========================================
+      // ZDS OVERVIEW — VALIDASI FORM
+      // =========================================
+
+      var saveButton = document.getElementById('zds-service-save');
+
+      var fields = [
+        {
+          id: 'zds-service-name',
+          required: true,
+          message: 'Nama layanan wajib diisi.'
+        },
+        {
+          id: 'zds-service-email',
+          required: true,
+          message: 'Email wajib diisi.'
+        },
+        {
+          id: 'zds-service-description',
+          required: true,
+          message: 'Deskripsi layanan wajib diisi.'
+        },
+        {
+          id: 'zds-service-url',
+          required: true,
+          message: 'URL layanan wajib diisi.'
+        },
+        {
+          id: 'zds-service-last-accessed',
+          required: true,
+          message: 'Tanggal terakhir diakses wajib diisi.'
+        },
+        {
+          id: 'zds-service-interval',
+          required: false,
+          message: 'Interval harus berupa bilangan bulat positif.'
+        }
+      ];
+
+      var touchedFields = {};
+
+      var fieldFeedback = {};
+
+      fields.forEach(function (config) {
+        var field = document.getElementById(config.id);
+
+        if (!field) return;
+
+        var feedback = document.createElement('div');
+
+        feedback.className = 'zds-field-error';
+
+        var wrapper = field.closest('.input-group') || field;
+
+        wrapper.insertAdjacentElement('afterend', feedback);
+
+        fieldFeedback[config.id] = feedback;
+      });
+
+      function validateServiceField(config) {
+        var field = document.getElementById(config.id);
+
+        if (!field) return false;
+
+        var value = field.value.trim();
+        var message = '';
+
+        field.setCustomValidity('');
+
+        // Nama layanan dan deskripsi
+        if (
+          config.id === 'zds-service-name' ||
+          config.id === 'zds-service-description'
+        ) {
+          if (!value) {
+            message = config.message;
+          }
+        }
+
+        // Email
+        else if (config.id === 'zds-service-email') {
+          if (!value) {
+            message = config.message;
+          } else if (!field.validity.valid) {
+            message = 'Format alamat email tidak valid.';
+          }
+        }
+
+        // URL
+        else if (config.id === 'zds-service-url') {
+          if (!value) {
+            message = config.message;
+          } else {
+            try {
+              var parsedURL = new URL(value);
+
+              if (
+                parsedURL.protocol !== 'http:' &&
+                parsedURL.protocol !== 'https:'
+              ) {
+                message = 'URL harus menggunakan HTTP atau HTTPS.';
+              }
+            } catch (error) {
+              message = 'Masukkan URL yang valid.';
+            }
+          }
+        }
+
+        // Tanggal terakhir diakses
+        else if (config.id === 'zds-service-last-accessed') {
+          var today = new Date();
+          var todayString =
+            today.getFullYear() + '-' +
+            String(today.getMonth() + 1).padStart(2, '0') + '-' +
+            String(today.getDate()).padStart(2, '0');
+
+          field.max = todayString;
+
+          if (!value) {
+            message = config.message;
+          } else if (value > todayString) {
+            message = 'Tanggal tidak boleh melebihi hari ini.';
+          }
+        }
+
+        // Interval pemeriksaan
+        else if (config.id === 'zds-service-interval') {
+          if (
+            value !== '' &&
+            (
+              !/^[1-9]\d*$/.test(value) ||
+              !Number.isSafeInteger(Number(value))
+            )
+          ) {
+            message = config.message;
+          }
+        }
+
+        field.setCustomValidity(message);
+
+        var isValid = field.checkValidity();
+
+        field.classList.toggle(
+          'is-invalid',
+          touchedFields[config.id] === true && !isValid
+        );
+
+        var feedback = fieldFeedback[config.id];
+
+        if (feedback) {
+          feedback.textContent = message;
+
+          feedback.style.display =
+            touchedFields[config.id] && !isValid
+              ? 'block'
+              : 'none';
+        }
+
+        return isValid;
+      }
+
+      function validateServiceForm() {
+        var allValid = true;
+
+        fields.forEach(function (config) {
+          if (!validateServiceField(config)) {
+            allValid = false;
+          }
+        });
+
+        if (saveButton) {
+          saveButton.disabled = !allValid;
+        }
+
+        return allValid;
+      }
+
+      // Validasi ketika pengguna mengetik atau mengubah nilai
+      fields.forEach(function (config) {
+        var field = document.getElementById(config.id);
+
+        if (!field) return;
+
+        function handleFieldChange() {
+          touchedFields[config.id] = true;
+          validateServiceForm();
+        }
+
+        field.addEventListener('input', handleFieldChange);
+        field.addEventListener('change', handleFieldChange);
+      });
+
+      // Reset validasi ketika modal dibuka
+      if (serviceModalElement) {
+        serviceModalElement.addEventListener(
+          'show.bs.modal',
+          function () {
+            touchedFields = {};
+
+            fields.forEach(function (config) {
+              var field = document.getElementById(config.id);
+
+              if (!field) return;
+
+              field.classList.remove('is-invalid');
+              field.setCustomValidity('');
+
+              if (fieldFeedback[config.id]) {
+                fieldFeedback[config.id].textContent = '';
+                fieldFeedback[config.id].style.display = 'none';
+              }
+            });
+
+            validateServiceForm();
+          }
+        );
+      }
+
+      // DELETE modal lama yang menggunakan markup statis dihapus.
+      // Implementasi aktif berada pada blok DELETE dinamis di bawah
+      // createActionButtons(), dengan satu modal yang dibuat satu kali.
+
+      // GITHUB TARGET: js/zds/features/overview.js
+      // FITUR: Insert/update, cek duplikasi, dan refresh tabel.
+      // =========================================
+      // ZDS OVERVIEW — CREATE / UPDATE LAYANAN
+      // =========================================
+
+      var formMessage = document.getElementById(
+        'zds-service-form-message'
+      );
+
+      var isSavingService = false;
+
+      // Normalisasi teks untuk pemeriksaan duplikasi
+      function normalizeServiceValue(value) {
+        return String(value || '').trim().toLowerCase();
+      }
+
+      // Tampilkan pesan kesalahan umum
+      function showServiceFormMessage(message) {
+        formMessage.classList.remove('alert-success');
+        formMessage.classList.add('alert-danger');
+        formMessage.textContent = message;
+        formMessage.classList.remove('d-none');
+      }
+
+      // Tampilkan pesan keberhasilan
+      function showServiceSuccessMessage(message) {
+        formMessage.classList.remove('alert-danger');
+        formMessage.classList.add('alert-success');
+        formMessage.textContent = message;
+        formMessage.classList.remove('d-none');
+      }
+
+      // Sembunyikan pesan umum
+      function hideServiceFormMessage() {
+        formMessage.textContent = '';
+        formMessage.classList.add('d-none');
+      }
+
+      // Tampilkan kesalahan pada field tertentu
+      function showServiceFieldError(fieldId, message) {
+        var field = document.getElementById(fieldId);
+        var feedback = fieldFeedback[fieldId];
+
+        if (!field || !feedback) return;
+
+        touchedFields[fieldId] = true;
+
+        field.classList.add('is-invalid');
+
+        feedback.textContent = message;
+        feedback.style.display = 'block';
+
+        field.focus();
+      }
+
+      // Hapus pesan kesalahan lama saat pengguna memperbaiki input
+      fields.forEach(function (config) {
+        var field = document.getElementById(config.id);
+
+        if (!field) return;
+
+        field.addEventListener('input', hideServiceFormMessage);
+        field.addEventListener('change', hideServiceFormMessage);
+      });
+
+      // Proses ketika tombol Simpan / Perbarui diklik
+      saveButton.addEventListener('click', async function () {
+
+        if (isSavingService) return;
+
+        hideServiceFormMessage();
+
+        // Pastikan seluruh input masih valid
+        if (!validateServiceForm()) {
+          return;
+        }
+
+        // Pastikan ID tersedia pada mode Edit
+        if (serviceMode === 'edit' && !editingServiceId) {
+          showServiceFormMessage(
+            'ID layanan tidak ditemukan. Tutup modal dan buka kembali layanan yang akan diedit.'
+          );
+          return;
+        }
+
+        var nameField = document.getElementById('zds-service-name');
+        var emailField = document.getElementById('zds-service-email');
+        var descriptionField = document.getElementById('zds-service-description');
+        var urlField = document.getElementById('zds-service-url');
+        var dateField = document.getElementById('zds-service-last-accessed');
+        var intervalField = document.getElementById('zds-service-interval');
+
+        // Ambil data form
+        var serviceData = {
+          layanan: nameField.value.trim(),
+          deskripsi: descriptionField.value.trim(),
+          email: emailField.value.trim(),
+          url: urlField.value.trim(),
+          terakhir_diakses: dateField.value,
+          interval_pemeriksaan_hari:
+            intervalField.value.trim() === ''
+              ? 30
+              : Number(intervalField.value),
+          status: serviceMode === 'edit'
+            ? statusField.value === 'true'
+            : true
+        };
+
+        // Pengamanan tambahan interval
+        if (
+          !Number.isSafeInteger(serviceData.interval_pemeriksaan_hari) ||
+          serviceData.interval_pemeriksaan_hari < 1
+        ) {
+          showServiceFieldError(
+            'zds-service-interval',
+            'Interval harus berupa bilangan bulat positif.'
+          );
+          return;
+        }
+
+        // Kunci proses
+        isSavingService = true;
+
+        var originalButtonHTML = saveButton.innerHTML;
+        var duplicateField = null;
+        var duplicateMessage = '';
+        var operationSuccessful = false;
+        var currentMode = serviceMode;
+
+        saveButton.disabled = true;
+        saveButton.innerHTML =
+          '<span class="spinner-border spinner-border-sm me-2"></span>' +
+          (currentMode === 'edit' ? 'Memperbarui...' : 'Menyimpan...');
+
+        // Cegah perubahan input selama proses
+        var formControls = Array.from(
+          serviceForm.querySelectorAll('input, textarea, select')
+        );
+
+        formControls.forEach(function (field) {
+          field.disabled = true;
+        });
+
+        try {
+
+          // =====================================
+          // PEMERIKSAAN DUPLIKASI
+          // =====================================
+
+          var duplicateResult = await window.zdsSupabase
+            .from('layanan')
+            .select('id,layanan,url');
+
+          if (duplicateResult.error) {
+            throw duplicateResult.error;
+          }
+
+          var existingRecords = duplicateResult.data || [];
+
+          var normalizedName = normalizeServiceValue(
+            serviceData.layanan
+          );
+
+          var normalizedURL = normalizeServiceValue(
+            serviceData.url
+          );
+
+          // Abaikan record yang sedang diedit
+          var otherRecords = existingRecords.filter(function (item) {
+            return currentMode !== 'edit' ||
+              item.id !== editingServiceId;
+          });
+
+          var duplicateName = otherRecords.some(function (item) {
+            return normalizeServiceValue(item.layanan) === normalizedName;
+          });
+
+          var duplicateURL = otherRecords.some(function (item) {
+            return normalizeServiceValue(item.url) === normalizedURL;
+          });
+
+          if (duplicateName) {
+            duplicateField = 'zds-service-name';
+            duplicateMessage = 'Nama layanan ini sudah terdaftar.';
+            return;
+          }
+
+          if (duplicateURL) {
+            duplicateField = 'zds-service-url';
+            duplicateMessage = 'URL layanan ini sudah digunakan.';
+            return;
+          }
+
+          // =====================================
+          // CREATE ATAU UPDATE KE SUPABASE
+          // =====================================
+
+          var databaseResult;
+
+          if (currentMode === 'edit') {
+
+            console.log(
+              '[ZDS UPDATE] Memperbarui layanan:',
+              editingServiceId
+            );
+
+            databaseResult = await window.zdsSupabase
+              .from('layanan')
+              .update(serviceData)
+              .eq('id', editingServiceId)
+              .select('id')
+              .single();
+
+          } else {
+
+            console.log('[ZDS CREATE] Menyimpan layanan baru...');
+
+            databaseResult = await window.zdsSupabase
+              .from('layanan')
+              .insert([serviceData])
+              .select('id')
+              .single();
+
+          }
+
+          if (databaseResult.error) {
+            throw databaseResult.error;
+          }
+
+          if (!databaseResult.data) {
+            throw new Error('Database tidak mengembalikan ID layanan.');
+          }
+
+          operationSuccessful = true;
+
+          console.group(
+            currentMode === 'edit'
+              ? '[ZDS UPDATE] BERHASIL'
+              : '[ZDS CREATE] BERHASIL'
+          );
+
+          console.log(
+            currentMode === 'edit'
+              ? 'Data layanan berhasil diperbarui.'
+              : 'Data layanan berhasil ditambahkan.'
+          );
+
+          console.log('ID:', databaseResult.data.id);
+          console.table(serviceData);
+
+          console.groupEnd();
+
+          // =====================================
+          // MUAT ULANG DATA TABEL
+          // =====================================
+
+          var refreshSuccessful = true;
+
+          try {
+            await loadServices();
+          } catch (refreshError) {
+            refreshSuccessful = false;
+
+            console.error(
+              '[ZDS Overview] Data tersimpan, tetapi tabel gagal dimuat ulang:',
+              refreshError
+            );
+          }
+
+          // =====================================
+          // RESET FORM KHUSUS MODE CREATE
+          // =====================================
+
+          if (currentMode === 'create') {
+
+            serviceForm.reset();
+
+            intervalField.value = '30';
+            statusField.value = 'true';
+
+            fields.forEach(function (config) {
+              var field = document.getElementById(config.id);
+              var feedback = fieldFeedback[config.id];
+
+              touchedFields[config.id] = false;
+
+              if (field) {
+                field.classList.remove('is-invalid');
+                field.setCustomValidity('');
+              }
+
+              if (feedback) {
+                feedback.textContent = '';
+                feedback.style.display = 'none';
+              }
+            });
+
+            validateServiceForm();
+
+          }
+
+          // =====================================
+          // PESAN KEBERHASILAN
+          // =====================================
+
+          if (refreshSuccessful) {
+
+            showServiceSuccessMessage(
+              currentMode === 'edit'
+                ? 'Layanan berhasil diperbarui dan tabel telah diperbarui.'
+                : 'Layanan berhasil ditambahkan dan tabel telah diperbarui.'
+            );
+
+          } else {
+
+            showServiceSuccessMessage(
+              currentMode === 'edit'
+                ? 'Layanan berhasil diperbarui, tetapi tabel belum berhasil dimuat ulang. Silakan muat ulang halaman.'
+                : 'Layanan berhasil disimpan, tetapi tabel belum berhasil dimuat ulang. Silakan muat ulang halaman.'
+            );
+
+          }
+
+        } catch (error) {
+
+          console.error(
+            '[ZDS Overview] Proses CREATE / UPDATE gagal:',
+            error
+          );
+
+          // Tangani kemungkinan duplikasi dari database
+          if (error && error.code === '23505') {
+
+            var checkResult = await window.zdsSupabase
+              .from('layanan')
+              .select('id,layanan,url');
+
+            if (!checkResult.error) {
+
+              var currentRecords = checkResult.data || [];
+
+              var otherCurrentRecords = currentRecords.filter(
+                function (item) {
+                  return currentMode !== 'edit' ||
+                    item.id !== editingServiceId;
+                }
+              );
+
+              var nameExists = otherCurrentRecords.some(
+                function (item) {
+                  return normalizeServiceValue(item.layanan) ===
+                    normalizeServiceValue(serviceData.layanan);
+                }
+              );
+
+              var urlExists = otherCurrentRecords.some(
+                function (item) {
+                  return normalizeServiceValue(item.url) ===
+                    normalizeServiceValue(serviceData.url);
+                }
+              );
+
+              if (nameExists) {
+                duplicateField = 'zds-service-name';
+                duplicateMessage = 'Nama layanan ini sudah terdaftar.';
+              } else if (urlExists) {
+                duplicateField = 'zds-service-url';
+                duplicateMessage = 'URL layanan ini sudah digunakan.';
+              }
+
+            }
+
+            if (!duplicateField) {
+              showServiceFormMessage(
+                'Nama layanan atau URL sudah digunakan oleh data lain.'
+              );
+            }
+
+          } else if (error && error.code === '42501') {
+
+            showServiceFormMessage(
+              'Akses penyimpanan ditolak. Periksa hak akses dan kebijakan RLS Supabase.'
+            );
+
+          } else {
+
+            showServiceFormMessage(
+              currentMode === 'edit'
+                ? 'Layanan gagal diperbarui. Periksa koneksi dan hak akses database, lalu coba kembali.'
+                : 'Layanan gagal disimpan. Periksa koneksi dan hak akses database, lalu coba kembali.'
+            );
+
+          }
+
+        } finally {
+
+          // Aktifkan kembali seluruh input
+          formControls.forEach(function (field) {
+            field.disabled = false;
+          });
+
+          // Pulihkan tombol
+          saveButton.innerHTML = originalButtonHTML;
+
+          isSavingService = false;
+
+          // Periksa ulang validasi jika modal masih terbuka
+          if (serviceModalElement.classList.contains('show')) {
+
+            validateServiceForm();
+
+            if (duplicateField) {
+              showServiceFieldError(
+                duplicateField,
+                duplicateMessage
+              );
+
+              saveButton.disabled = true;
+            }
+
+            if (
+              operationSuccessful &&
+              currentMode === 'create'
+            ) {
+              saveButton.disabled = true;
+            }
+
+          } else {
+            saveButton.disabled = true;
+          }
+
+        }
+      });
+
+      // GITHUB TARGET: js/zds/features/overview.js
+      // FITUR: Tooltip usia untuk pointer, layar sentuh, dan keyboard.
+      // GITHUB TARGET: js/zds/features/overview.js
+      // FITUR: Tooltip indikator usia untuk pointer, sentuh, dan keyboard.
+      // =========================================
+      // TOOLTIP INFORMASI USIA
+      // =========================================
+
+      var tooltip = document.createElement('div');
+
+      tooltip.className = 'zds-age-tooltip';
+      tooltip.setAttribute('role', 'tooltip');
+
+      document.body.appendChild(tooltip);
+
+      var activeInfoButton = null;
+      var tooltipTimer = null;
+
+      function positionTooltip(button) {
+        var rect = button.getBoundingClientRect();
+
+        tooltip.style.left = '0px';
+        tooltip.style.top = '0px';
+
+        var tooltipRect = tooltip.getBoundingClientRect();
+
+        var left = rect.left;
+        var top = rect.bottom + 9;
+
+        // Pastikan tooltip tidak keluar dari sisi layar
+        left = Math.max(
+          8,
+          Math.min(left, window.innerWidth - tooltipRect.width - 8)
+        );
+
+        // Jika ruang di bawah tidak cukup, tampilkan di atas
+        if (top + tooltipRect.height > window.innerHeight - 8) {
+          top = rect.top - tooltipRect.height - 9;
+
+          tooltip.classList.add('zds-tooltip-above');
+        } else {
+          tooltip.classList.remove('zds-tooltip-above');
+        }
+
+        tooltip.style.left = left + 'px';
+        tooltip.style.top = top + 'px';
+      }
+
+      function showTooltip(button) {
+        if (!button) return;
+
+        clearTimeout(tooltipTimer);
+
+        activeInfoButton = button;
+
+        var tooltipContent = button.getAttribute('data-tooltip');
+
+        tooltip.replaceChildren();
+
+        var indicators = [
+          {
+            color: 'green',
+            label: 'Hijau',
+            description: 'Usia kurang dari 70% interval pemeriksaan.'
+          },
+          {
+            color: 'yellow',
+            label: 'Kuning',
+            description: 'Usia mencapai 70% hingga 100% interval pemeriksaan.'
+          },
+          {
+            color: 'red',
+            label: 'Merah',
+            description: 'Usia sudah melebihi interval pemeriksaan.'
+          }
+        ];
+
+        indicators.forEach(function (item) {
+          var row = document.createElement('div');
+          row.className = 'zds-tooltip-row';
+
+          var dot = document.createElement('span');
+          dot.className = 'zds-tooltip-dot zds-tooltip-' + item.color;
+
+          var text = document.createElement('span');
+          var label = document.createElement('strong');
+
+          label.textContent = item.label + ': ';
+
+          text.appendChild(label);
+          text.appendChild(
+            document.createTextNode(item.description)
+          );
+
+          row.appendChild(dot);
+          row.appendChild(text);
+
+          tooltip.appendChild(row);
+        });
+
+        tooltip.classList.add('zds-tooltip-visible');
+
+        button.setAttribute('aria-expanded', 'true');
+
+        positionTooltip(button);
+      }
+
+      function hideTooltip() {
+        clearTimeout(tooltipTimer);
+
+        tooltip.classList.remove('zds-tooltip-visible');
+
+        if (activeInfoButton) {
+          activeInfoButton.setAttribute('aria-expanded', 'false');
+        }
+
+        activeInfoButton = null;
+      }
+
+      function scheduleHideTooltip() {
+        clearTimeout(tooltipTimer);
+
+        tooltipTimer = setTimeout(function () {
+          hideTooltip();
+        }, 120);
+      }
+
+      // Hover desktop
+      document.addEventListener('pointerover', function (event) {
+        var button = event.target.closest('.zds-age-info');
+
+        if (!button || event.pointerType === 'touch') return;
+
+        showTooltip(button);
+      });
+
+      document.addEventListener('pointerout', function (event) {
+        var button = event.target.closest('.zds-age-info');
+
+        if (!button || event.pointerType === 'touch') return;
+
+        if (button.contains(event.relatedTarget)) return;
+
+        scheduleHideTooltip();
+      });
+
+      // Klik untuk layar sentuh dan desktop
+      document.addEventListener('click', function (event) {
+        var button = event.target.closest('.zds-age-info');
+
+        if (button) {
+          event.preventDefault();
+
+          if (activeInfoButton === button) {
+            hideTooltip();
+          } else {
+            showTooltip(button);
+          }
+
+          return;
+        }
+
+        if (!tooltip.contains(event.target)) {
+          hideTooltip();
+        }
+      });
+
+      // Dukungan keyboard
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          hideTooltip();
+          return;
+        }
+
+        if (
+          (event.key === 'Enter' || event.key === ' ') &&
+          event.target.closest('.zds-age-info')
+        ) {
+          event.preventDefault();
+
+          var button = event.target.closest('.zds-age-info');
+
+          if (activeInfoButton === button) {
+            hideTooltip();
+          } else {
+            showTooltip(button);
+          }
+        }
+      });
+
+      // Tutup tooltip saat halaman digulir atau diubah ukurannya
+      window.addEventListener('scroll', hideTooltip, true);
+      window.addEventListener('resize', hideTooltip);
+
+      function showMessage(message, className) {
+        tableBody.replaceChildren();
+
+        var row = document.createElement('tr');
+        var cell = document.createElement('td');
+
+        cell.colSpan = 9;
+        cell.className = className || 'text-center py-4';
+        cell.textContent = message;
+
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+      }
+
+      function formatDate(value) {
+        if (!value) return '-';
+
+        var parts = value.split('-');
+
+        if (parts.length !== 3) return '-';
+
+        var date = new Date(
+          Number(parts[0]),
+          Number(parts[1]) - 1,
+          Number(parts[2])
+        );
+
+        if (isNaN(date.getTime())) return '-';
+
+        return new Intl.DateTimeFormat('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        }).format(date);
+      }
+
+      function calculateAge(dateValue) {
+        var parts = dateValue.split('-');
+
+        if (parts.length !== 3) return null;
+
+        var year = Number(parts[0]);
+        var month = Number(parts[1]);
+        var day = Number(parts[2]);
+
+        var dateUTC = Date.UTC(year, month - 1, day);
+
+        var now = new Date();
+
+        var todayUTC = Date.UTC(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate()
+        );
+
+        var age = Math.floor(
+          (todayUTC - dateUTC) / 86400000
+        );
+
+        if (
+          !Number.isFinite(age) ||
+          age < 0 ||
+          new Date(year, month - 1, day).getFullYear() !== year ||
+          new Date(year, month - 1, day).getMonth() !== month - 1 ||
+          new Date(year, month - 1, day).getDate() !== day
+        ) {
+          return null;
+        }
+
+        return age;
+      }
+
+      function createCell(value, className) {
+        var cell = document.createElement('td');
+
+        if (className) {
+          cell.className = className;
+        }
+
+        cell.textContent = value == null ? '-' : String(value);
+
+        return cell;
+      }
+
+      function createBadge(value, active) {
+        var badge = document.createElement('span');
+
+        badge.className = 'badge ' + (
+          active
+            ? 'zds-service-active'
+            : 'zds-service-inactive'
+        );
+
+        badge.textContent = value;
+
+        return badge;
+      }
+
+      function createAgeBadge(age, interval) {
+        var badge = document.createElement('span');
+
+        badge.className = 'zds-age-indicator';
+
+        if (age < interval * 0.7) {
+          badge.classList.add('zds-age-green');
+        } else if (age <= interval) {
+          badge.classList.add('zds-age-yellow');
+        } else {
+          badge.classList.add('zds-age-red');
+        }
+
+        badge.textContent = age + ' hari';
+
+        return badge;
+      }
+
+      function createLink(url) {
+        var cell = document.createElement('td');
+
+        try {
+          var parsed = new URL(url);
+
+          if (
+            parsed.protocol !== 'https:' &&
+            parsed.protocol !== 'http:'
+          ) {
+            cell.textContent = '-';
+            return cell;
+          }
+
+          var link = document.createElement('a');
+
+          link.href = parsed.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.className = 'btn btn-outline-primary btn-sm';
+          link.innerHTML = '<i class="mdi mdi-open-in-new"></i> Buka';
+
+          cell.appendChild(link);
+
+        } catch (error) {
+          cell.textContent = '-';
+        }
+
+        return cell;
+      }
+
+      // GITHUB TARGET: js/zds/features/overview.js
+      // FITUR: Membuat tombol aksi Edit dan Hapus per baris.
+      // GITHUB TARGET: js/zds/features/overview.js
+      // FITUR: Pembuatan tombol aksi Edit dan Hapus pada setiap baris.
+      // ZDS OVERVIEW — TOMBOL AKSI EDIT / DELETE
+      function createActionButtons(item) {
+        var cell = document.createElement('td');
+
+        var edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'btn btn-outline-primary btn-sm zds-action-button';
+        edit.disabled = false;
+        edit.title = 'Edit layanan';
+        edit.setAttribute('aria-label', 'Edit layanan ' + item.layanan);
+        edit.innerHTML = '<i class="mdi mdi-pencil"></i>';
+
+        edit.addEventListener('click', function () {
+          openEditService(item);
+        });
+
+        var remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn btn-outline-danger btn-sm zds-action-button';
+        remove.disabled = false;
+        remove.title = 'Hapus layanan';
+        remove.setAttribute('aria-label', 'Hapus layanan ' + item.layanan);
+        remove.innerHTML = '<i class="mdi mdi-delete"></i>';
+
+        remove.addEventListener('click', function () {
+          openDeleteService(item);
+        });
+
+        cell.appendChild(edit);
+        cell.appendChild(remove);
+
+        return cell;
+      }
+
+      // GITHUB TARGET: js/zds/features/overview.js
+      // FITUR: Modal konfirmasi dinamis dan penghapusan record Supabase.
+      // ============================================================
+      // ZDS OVERVIEW — DELETE LAYANAN
+      // ============================================================
+
+      var deleteModalElement = null;
+      var deleteModalInstance = null;
+      var pendingDeleteService = null;
+      var isDeletingService = false;
+
+      function initializeDeleteModal() {
+        if (deleteModalInstance) {
+          return true;
+        }
+
+        if (!window.bootstrap || !window.bootstrap.Modal) {
+          console.error('[ZDS DELETE] Bootstrap Modal tidak tersedia.');
+          return false;
+        }
+
+        deleteModalElement = document.createElement('div');
+        deleteModalElement.className = 'modal fade';
+        deleteModalElement.id = 'zds-delete-modal';
+        deleteModalElement.tabIndex = -1;
+        deleteModalElement.setAttribute('aria-hidden', 'true');
+
+        deleteModalElement.innerHTML = `
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Konfirmasi Hapus</h5>
+                <button type="button" class="btn-close"
+                  data-bs-dismiss="modal" aria-label="Tutup"></button>
+              </div>
+
+              <div class="modal-body">
+                <p class="mb-2">
+                  Apakah kamu yakin ingin menghapus layanan ini?
+                </p>
+
+                <div class="alert alert-warning mb-0">
+                  <strong id="zds-delete-service-name"></strong>
+                  <div class="small mt-1">
+                    Data yang dihapus tidak dapat dikembalikan.
+                  </div>
+                </div>
+
+                <div id="zds-delete-message"
+                  class="alert alert-danger d-none mt-3 mb-0"
+                  role="alert"></div>
+              </div>
+
+              <div class="modal-footer">
+                <button type="button"
+                  class="btn btn-light"
+                  data-bs-dismiss="modal"
+                  id="zds-delete-cancel">
+                  Batal
+                </button>
+
+                <button type="button"
+                  class="btn btn-danger"
+                  id="zds-delete-confirm">
+                  <i class="mdi mdi-delete me-1"></i>
+                  Hapus
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.body.appendChild(deleteModalElement);
+
+        deleteModalInstance =
+          bootstrap.Modal.getOrCreateInstance(deleteModalElement);
+
+        var confirmButton =
+          deleteModalElement.querySelector('#zds-delete-confirm');
+
+        var cancelButton =
+          deleteModalElement.querySelector('#zds-delete-cancel');
+
+        confirmButton.addEventListener('click', deleteService);
+
+        deleteModalElement.addEventListener('hidden.bs.modal', function () {
+          if (!isDeletingService) {
+            pendingDeleteService = null;
+          }
+        });
+
+        return true;
+      }
+
+      function openDeleteService(item) {
+        if (!item || !item.id) {
+          console.error('[ZDS DELETE] Data layanan tidak valid.');
+          return;
+        }
+
+        if (!initializeDeleteModal()) {
+          return;
+        }
+
+        pendingDeleteService = item;
+
+        var serviceName =
+          deleteModalElement.querySelector('#zds-delete-service-name');
+
+        var message =
+          deleteModalElement.querySelector('#zds-delete-message');
+
+        var confirmButton =
+          deleteModalElement.querySelector('#zds-delete-confirm');
+
+        serviceName.textContent = item.layanan;
+        message.textContent = '';
+        message.classList.add('d-none');
+
+        confirmButton.disabled = false;
+        confirmButton.innerHTML =
+          '<i class="mdi mdi-delete me-1"></i> Hapus';
+
+        deleteModalInstance.show();
+
+        console.log(
+          '[ZDS DELETE] Konfirmasi penghapusan:',
+          item.layanan,
+          '| ID:',
+          item.id
+        );
+      }
+
+      async function deleteService() {
+        if (isDeletingService || !pendingDeleteService) {
+          return;
+        }
+
+        var confirmButton =
+          deleteModalElement.querySelector('#zds-delete-confirm');
+
+        var cancelButton =
+          deleteModalElement.querySelector('#zds-delete-cancel');
+
+        var message =
+          deleteModalElement.querySelector('#zds-delete-message');
+
+        var serviceId = pendingDeleteService.id;
+        var serviceName = pendingDeleteService.layanan;
+
+        isDeletingService = true;
+        confirmButton.disabled = true;
+        cancelButton.disabled = true;
+
+        confirmButton.innerHTML =
+          '<span class="spinner-border spinner-border-sm me-1"></span> Menghapus...';
+
+        message.classList.add('d-none');
+
+        try {
+          var result = await window.zdsSupabase
+            .from('layanan')
+            .delete()
+            .eq('id', serviceId)
+            .select('id')
+            .single();
+
+          if (result.error) {
+            throw result.error;
+          }
+
+          if (!result.data) {
+            throw new Error('Data layanan tidak ditemukan atau tidak dapat dihapus.');
+          }
+
+          console.log(
+            '[ZDS DELETE] Berhasil menghapus:',
+            serviceName,
+            '| ID:',
+            serviceId
+          );
+
+          pendingDeleteService = null;
+
+          deleteModalInstance.hide();
+
+          await loadServices();
+
+        } catch (error) {
+          console.error('[ZDS DELETE] Gagal menghapus:', error);
+
+          message.textContent =
+            error.code === '42501'
+              ? 'Kamu tidak memiliki izin untuk menghapus layanan ini.'
+              : error.message || 'Terjadi kesalahan saat menghapus layanan.';
+
+          message.classList.remove('d-none');
+
+        } finally {
+          isDeletingService = false;
+
+          confirmButton.disabled = false;
+          cancelButton.disabled = false;
+
+          confirmButton.innerHTML =
+            '<i class="mdi mdi-delete me-1"></i> Hapus';
+        }
+      }
+
+	  // RENDER ROW
+      function renderRows(records) {
+        tableBody.replaceChildren();
+
+        if (!records || records.length === 0) {
+          showMessage('Belum ada data layanan.', 'zds-empty');
+          info.textContent = 'Menampilkan 0 data layanan';
+          return;
+        }
+
+        records.forEach(function (item, index) {
+          var row = document.createElement('tr');
+
+          var age = calculateAge(item.terakhir_diakses);
+          var interval = Number(item.interval_pemeriksaan_hari) || 30;
+
+          row.appendChild(createCell(index + 1));
+
+          var nameCell = createCell(
+            item.layanan,
+            'zds-service-name'
+          );
+          row.appendChild(nameCell);
+
+          row.appendChild(createCell(
+            item.deskripsi,
+            'zds-service-description'
+          ));
+
+          var statusCell = document.createElement('td');
+          statusCell.appendChild(createBadge(
+            item.status ? 'Aktif' : 'Nonaktif',
+            item.status
+          ));
+          row.appendChild(statusCell);
+
+          row.appendChild(createCell(
+            item.email,
+            'zds-service-email'
+          ));
+
+          row.appendChild(createLink(item.url));
+
+          row.appendChild(createCell(
+            formatDate(item.terakhir_diakses)
+          ));
+
+          var ageCell = document.createElement('td');
+
+          if (age === null) {
+            ageCell.textContent = 'Tidak valid';
+          } else {
+            ageCell.appendChild(createAgeBadge(age, interval));
+          }
+
+          row.appendChild(ageCell);
+
+          row.appendChild(createActionButtons(item));
+
+          tableBody.appendChild(row);
+        });
+
+        info.textContent =
+          'Menampilkan ' + records.length +
+          ' data layanan';
+      }
+
+      async function loadServices() {
+        showMessage('Memuat data layanan...', 'text-center py-4');
+        info.textContent = 'Memuat data...';
+
+        try {
+          var result = await window.zdsSupabase
+            .from('layanan')
+            .select(
+              'id,layanan,deskripsi,status,email,url,terakhir_diakses,interval_pemeriksaan_hari'
+            )
+            .order('layanan', { ascending: true });
+
+          if (result.error) {
+            throw result.error;
+          }
+
+          renderRows(result.data);
+
+          console.log(
+            '[ZDS Overview] READ berhasil:',
+            result.data.length,
+            'data.'
+          );
+
+        } catch (error) {
+          console.error(
+            '[ZDS Overview] Gagal mengambil data:',
+            error
+          );
+
+          showMessage(
+            'Data layanan gagal dimuat. Silakan muat ulang halaman atau periksa koneksi.',
+            'zds-error'
+          );
+
+          info.textContent = 'Gagal memuat data';
+        }
+      }
+
+      loadServices();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener(
+        'DOMContentLoaded',
+        initializeOverview
+      );
+    } else {
+      initializeOverview();
+    }
+
+  })(window, document);
+  // ]]>
+  </script>
+
+</body>
+</html>
