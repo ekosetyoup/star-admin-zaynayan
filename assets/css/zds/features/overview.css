@@ -318,3 +318,72 @@
   border-color: #dc3545;
   box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15);
 }
+
+/* =========================================
+   ZDS OVERVIEW — SEARCH & PAGINATION
+   ========================================= */
+
+/* Toolbar: jumlah data dan pencarian */
+#zds-service-page-size {
+  min-width: 85px;
+  cursor: pointer;
+}
+
+#zds-service-search {
+  min-width: 0;
+}
+
+#zds-service-search:focus,
+#zds-service-page-size:focus {
+  border-color: #4b49ac;
+  box-shadow: 0 0 0 0.15rem rgba(75, 73, 172, 0.12);
+}
+
+/* Footer informasi dan navigasi */
+#zds-service-info {
+  color: #6c7293;
+  font-size: 0.8125rem;
+}
+
+#zds-service-pagination {
+  flex-wrap: wrap;
+}
+
+#zds-service-pagination .page-link {
+  min-width: 36px;
+  text-align: center;
+  cursor: pointer;
+  color: #4b49ac;
+}
+
+#zds-service-pagination .page-item.active .page-link {
+  background-color: #4b49ac;
+  border-color: #4b49ac;
+  color: #fff;
+}
+
+#zds-service-pagination .page-item.disabled .page-link {
+  color: #adb5bd;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Responsivitas mobile */
+@media (max-width: 575.98px) {
+  #zds-service-page-size {
+    min-width: 75px;
+  }
+
+  #zds-service-search {
+    width: 100%;
+  }
+
+  #zds-service-info {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  #zds-service-pagination {
+    justify-content: flex-start;
+  }
+}
