@@ -1348,13 +1348,229 @@
       }
     }
 
-    // RENDER ROW
-    function renderRows(records) {
+    // =========================================
+    // ZDS OVERVIEW — SEARCH & PAGINATION
+    // =========================================
+
+    var allServices = [];
+    var currentPage = 1;
+    var pageSize = 10;
+
+    var searchInput = document.getElementById("zds-service-search");
+    var pageSizeSelect = document.getElementById("zds-service-page-size");
+    var pagination = document.getElementById("zds-service-pagination");
+
+    // =========================================
+    // FILTER DATA BERDASARKAN PENCARIAN
+    // =========================================
+
+    function getFilteredServices() {
+      var keyword = searchInput ? searchInput.value.trim().toLowerCase() : "";
+
+      if (!keyword) {
+        return allServices;
+      }
+
+      return allServices.filter(function (item) {
+        return (
+          String(item.layanan || "")
+            .toLowerCase()
+            .includes(keyword) ||
+          String(item.deskripsi || "")
+            .toLowerCase()
+            .includes(keyword) ||
+          String(item.email || "")
+            .toLowerCase()
+            .includes(keyword)
+        );
+      });
+    }
+
+    // =========================================
+    // MEMBUAT ITEM PAGINATION
+    // =========================================
+
+    function createPaginationItem(label, page, options) {
+      options = options || {};
+
+      var item = document.createElement("li");
+      item.className = "page-item";
+
+      if (options.disabled) {
+        item.classList.add("disabled");
+      }
+
+      if (options.active) {
+        item.classList.add("active");
+      }
+
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "page-link";
+      button.textContent = label;
+
+      if (options.disabled) {
+        button.disabled = true;
+      } else {
+        button.setAttribute("data-page", String(page));
+      }
+
+      if (options.active) {
+        button.setAttribute("aria-current", "page");
+      }
+
+      item.appendChild(button);
+      return item;
+    }
+
+    // =========================================
+    // RENDER PAGINATION DINAMIS
+    // =========================================
+
+    function renderPagination(totalPages) {
+      if (!pagination) return;
+
+      pagination.replaceChildren();
+
+      // Tombol Sebelumnya
+      pagination.appendChild(
+        createPaginationItem("Sebelumnya", currentPage - 1, {
+          disabled: currentPage <= 1,
+        }),
+      );
+
+      // Maksimal lima nomor halaman ditampilkan
+      var startPage = Math.max(1, currentPage - 2);
+      var endPage = Math.min(totalPages, startPage + 4);
+
+      startPage = Math.max(1, endPage - 4);
+
+      for (var page = startPage; page <= endPage; page++) {
+        pagination.appendChild(
+          createPaginationItem(String(page), page, {
+            active: page === currentPage,
+          }),
+        );
+      }
+
+      // Tombol Berikutnya
+      pagination.appendChild(
+        createPaginationItem("Berikutnya", currentPage + 1, {
+          disabled: currentPage >= totalPages,
+        }),
+      );
+    }
+
+    // =========================================
+    // RENDER DATA SESUAI FILTER DAN HALAMAN
+    // =========================================
+
+    function renderCurrentPage() {
+      var filteredServices = getFilteredServices();
+
+      var totalRecords = filteredServices.length;
+
+      var totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
+
+      // Pastikan halaman aktif tetap valid
+      if (currentPage > totalPages) {
+        currentPage = totalPages;
+      }
+
+      var startIndex = (currentPage - 1) * pageSize;
+
+      var endIndex = Math.min(startIndex + pageSize, totalRecords);
+
+      var pageRecords = filteredServices.slice(startIndex, endIndex);
+
+      renderPagination(totalPages);
+
+      if (totalRecords === 0) {
+        if (allServices.length === 0) {
+          showMessage("Belum ada data layanan.", "zds-empty");
+          info.textContent = "Menampilkan 0 data layanan";
+        } else {
+          showMessage(
+            "Tidak ada layanan yang cocok dengan pencarian.",
+            "zds-empty",
+          );
+
+          info.textContent =
+            "Menampilkan 0 dari " + allServices.length + " data";
+        }
+
+        return;
+      }
+
+      renderRows(pageRecords, startIndex);
+
+      info.textContent =
+        "Menampilkan " +
+        (startIndex + 1) +
+        "–" +
+        endIndex +
+        " dari " +
+        totalRecords +
+        " data";
+    }
+
+    // =========================================
+    // EVENT PENCARIAN
+    // =========================================
+
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        currentPage = 1;
+        renderCurrentPage();
+      });
+    }
+
+    // =========================================
+    // EVENT JUMLAH DATA PER HALAMAN
+    // =========================================
+
+    if (pageSizeSelect) {
+      pageSizeSelect.addEventListener("change", function () {
+        pageSize =
+          pageSizeSelect.value === "all"
+            ? Infinity
+            : Math.max(1, Number(pageSizeSelect.value) || 10);
+
+        currentPage = 1;
+        renderCurrentPage();
+      });
+    }
+
+    // =========================================
+    // EVENT NAVIGASI HALAMAN
+    // =========================================
+
+    if (pagination) {
+      pagination.addEventListener("click", function (event) {
+        var button = event.target.closest("button[data-page]");
+
+        if (!button || button.disabled) return;
+
+        var requestedPage = Number(button.getAttribute("data-page"));
+
+        if (!Number.isInteger(requestedPage) || requestedPage < 1) {
+          return;
+        }
+
+        currentPage = requestedPage;
+        renderCurrentPage();
+      });
+    }
+
+    // =========================================
+    // RENDER ROW TABEL
+    // =========================================
+
+    function renderRows(records, startIndex) {
       tableBody.replaceChildren();
 
       if (!records || records.length === 0) {
         showMessage("Belum ada data layanan.", "zds-empty");
-        info.textContent = "Menampilkan 0 data layanan";
         return;
       }
 
@@ -1364,7 +1580,7 @@
         var age = calculateAge(item.terakhir_diakses);
         var interval = Number(item.interval_pemeriksaan_hari) || 30;
 
-        row.appendChild(createCell(index + 1));
+        row.appendChild(createCell(startIndex + index + 1));
 
         var nameCell = createCell(item.layanan, "zds-service-name");
         row.appendChild(nameCell);
@@ -1397,8 +1613,6 @@
 
         tableBody.appendChild(row);
       });
-
-      info.textContent = "Menampilkan " + records.length + " data layanan";
     }
 
     async function loadServices() {
@@ -1417,15 +1631,24 @@
           throw result.error;
         }
 
-        renderRows(result.data);
+        // Simpan seluruh data hasil READ
+        allServices = result.data || [];
+
+        // Kembali ke halaman pertama setelah data dimuat ulang
+        currentPage = 1;
+
+        // Render mengikuti pencarian dan jumlah data per halaman
+        renderCurrentPage();
 
         console.log(
           "[ZDS Overview] READ berhasil:",
-          result.data.length,
+          allServices.length,
           "data.",
         );
       } catch (error) {
         console.error("[ZDS Overview] Gagal mengambil data:", error);
+
+        allServices = [];
 
         showMessage(
           "Data layanan gagal dimuat. Silakan muat ulang halaman atau periksa koneksi.",
@@ -1433,6 +1656,10 @@
         );
 
         info.textContent = "Gagal memuat data";
+
+        if (pagination) {
+          renderPagination(1);
+        }
       }
     }
 
