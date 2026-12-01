@@ -1,0 +1,320 @@
+/* ============================================================
+   GITHUB TARGET: css/zds/features/overview.css
+   FITUR: Tabel layanan, status, indikator usia, dan tombol aksi.
+   ============================================================
+   =========================================
+   ZDS OVERVIEW — DATA LAYANAN
+   ========================================= */
+
+#zds-service-table {
+  min-width: 1050px;
+  margin-bottom: 0;
+  font-size: 0.875rem;
+}
+
+#zds-service-table th {
+  font-weight: 600;
+  color: #6c7293;
+  white-space: nowrap;
+  background: #f8f9fc;
+}
+
+#zds-service-table td {
+  vertical-align: middle;
+}
+
+#zds-service-table .zds-service-name {
+  font-weight: 600;
+  color: #343a40;
+  white-space: nowrap;
+}
+
+#zds-service-table .zds-service-description {
+  min-width: 190px;
+  max-width: 260px;
+  white-space: normal;
+}
+
+#zds-service-table .zds-service-email {
+  white-space: nowrap;
+}
+
+#zds-service-table .zds-age-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 3px;
+  color: #6c7293;
+  cursor: help;
+}
+
+.zds-age-indicator {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.zds-age-green {
+  color: #198754;
+  background: #d1e7dd;
+}
+
+.zds-age-yellow {
+  color: #997404;
+  background: #fff3cd;
+}
+
+.zds-age-red {
+  color: #dc3545;
+  background: #f8d7da;
+}
+
+.zds-service-active {
+  background: #d1e7dd;
+  color: #198754;
+}
+
+.zds-service-inactive {
+  background: #e9ecef;
+  color: #6c757d;
+}
+
+#zds-service-table .zds-action-button {
+  margin-right: 3px;
+}
+
+#zds-service-table .zds-empty,
+#zds-service-table .zds-error {
+  padding: 30px 12px;
+  text-align: center;
+  color: #6c7293;
+}
+
+/* ============================================================
+   GITHUB TARGET: css/zds/features/overview.css
+   FITUR: Tooltip informasi indikator usia (hover, klik, sentuh).
+   ============================================================
+   =========================================
+   ZDS OVERVIEW — TOOLTIP INFORMASI USIA
+   ========================================= */
+
+#zds-service-table .zds-age-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #6c7293;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+#zds-service-table .zds-age-info:hover,
+#zds-service-table .zds-age-info:focus {
+  color: #4b49ac;
+}
+
+#zds-service-table .zds-age-info:focus {
+  outline: none;
+}
+
+/* Tooltip yang ditempatkan langsung di body */
+.zds-age-tooltip {
+  position: fixed;
+  z-index: 99999;
+  width: max-content;
+  max-width: 280px;
+  padding: 11px 13px;
+  border-radius: 7px;
+  background: #343a40;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: left;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s ease;
+}
+
+.zds-age-tooltip.zds-tooltip-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.zds-age-tooltip::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 18px;
+  border: 6px solid transparent;
+  border-bottom-color: #343a40;
+}
+
+.zds-age-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.zds-age-tooltip .zds-tooltip-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.zds-age-tooltip .zds-tooltip-dot {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 50%;
+}
+
+.zds-age-tooltip .zds-tooltip-green {
+  background: #28a745;
+}
+
+.zds-age-tooltip .zds-tooltip-yellow {
+  background: #ffc107;
+}
+
+.zds-age-tooltip .zds-tooltip-red {
+  background: #dc3545;
+}
+
+.zds-age-tooltip strong {
+  font-weight: 600;
+  color: #fff;
+}
+
+/* ============================================================
+   GITHUB TARGET: css/zds/features/overview.css
+   FITUR: Modal Tambah/Edit layanan dan responsivitas form.
+   ============================================================
+   =========================================
+   ZDS OVERVIEW — FORM MODAL TAMBAH / EDIT
+   ========================================= */
+
+#zds-service-modal .modal-content {
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#zds-service-modal .modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+#zds-service-modal .modal-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+#zds-service-modal .modal-body {
+  padding: 24px;
+}
+
+#zds-service-modal .modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #e9ecef;
+}
+
+#zds-service-modal .form-label {
+  margin-bottom: 7px;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+#zds-service-modal .form-control,
+#zds-service-modal .input-group-text {
+  font-size: 0.875rem;
+}
+
+#zds-service-modal textarea.form-control {
+  min-height: 90px;
+  resize: vertical;
+}
+
+#zds-service-modal .form-text {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.75rem;
+}
+
+/* Tablet */
+@media (max-width: 991.98px) {
+  #zds-service-modal .modal-dialog {
+    max-width: 90%;
+  }
+}
+
+/* Mobile */
+@media (max-width: 575.98px) {
+  #zds-service-modal .modal-dialog {
+    max-width: none;
+    width: auto;
+    margin: 8px;
+  }
+
+  #zds-service-modal .modal-content {
+    border-radius: 10px;
+  }
+
+  #zds-service-modal .modal-header {
+    padding: 16px;
+  }
+
+  #zds-service-modal .modal-body {
+    padding: 18px 16px;
+  }
+
+  #zds-service-modal .modal-footer {
+    padding: 12px 16px;
+    gap: 8px;
+  }
+
+  #zds-service-modal .modal-footer .btn {
+    flex: 1;
+  }
+}
+
+/* ============================================================
+   GITHUB TARGET: css/zds/features/overview.css
+   FITUR: Tampilan validasi field dan pesan kesalahan form.
+   ============================================================
+   =========================================
+   ZDS OVERVIEW — VALIDASI FORM
+   ========================================= */
+
+#zds-service-modal .zds-field-error {
+  display: none;
+  margin-top: 5px;
+  color: #dc3545;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+#zds-service-modal .form-control.is-invalid {
+  border-color: #dc3545;
+}
+
+#zds-service-modal .form-control.is-invalid:focus {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15);
+}

@@ -1,0 +1,1734 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  ZDS BLOGGER THEME — CLEAN EXTERNAL-ASSET VERSION
+  GitHub release: ekosetyoup/star-admin-zaynayan@v2.0.0
+  ZDS CSS: assets/css/zds/{overrides,features}/
+  ZDS JS:  assets/js/zds/{layout,navigation,core,auth,features}/
+  Inline retained intentionally: Blogger XML/HTML, template-skin,
+  small theme-only CSS, auth-pending CSS/JS, and Blogger-native scripts.
+  Load order: Star Admin vendors -> ZDS layout/navigation -> Supabase SDK/client
+  -> logout -> auth guard -> Overview.
+-->
+
+
+<!DOCTYPE html>
+<html b:version='2' class='v2' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+
+<head>
+  <!-- CATATAN PERUBAHAN: beranda (root) menampilkan kartu dashboard (col 4/6/12). Menu sidebar desktop/mobile dan kartu dibangun skrip dari halaman Blogger (/p/menu.html -> halaman grup -> submenu); blok menu hardcode sudah dihapus. Sidebar TUNGGAL: di mode mobile (?m=1) #sidebar tampil sebagai laci dari kanan, tanpa #sidebar-mobile. Halaman lain tetap daftar/isi postingan. -->
+  <meta charset='UTF-8'/>
+  <meta content='width=device-width, initial-scale=1, shrink-to-fit=no' name='viewport'/>
+  <b:include data='blog' name='all-head-content'/>
+  <title><data:blog.pageTitle/></title>
+
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/vendors/css/vendor.bundle.base.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/vendors/feather/feather.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/vendors/mdi/css/materialdesignicons.min.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/vendors/ti-icons/css/themify-icons.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/vendors/font-awesome/css/font-awesome.min.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/vendors/typicons/typicons.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/vendors/simple-line-icons/css/simple-line-icons.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/css/style.css' rel='stylesheet'/>
+
+  <b:skin><![CDATA[
+
+.zds-open { display: inline-block; margin-top: .5rem; padding: .55rem 1.1rem; border-radius: .4rem; background: #1f3bb3; color: #fff !important; text-decoration: none; }
+.zds-open:hover { background: #152a85; }
+.zds-page .zds-crumb { margin-bottom: 1rem; margin-left: 1rem; font-size: .85rem; color: #6c7293; }
+.zds-page .zds-crumb a { color: #1f3bb3; text-decoration: none; }
+.zds-page .post-meta { display: none; }
+.pg-dashboard .zds-card .card-title a { color: inherit; text-decoration: none; }
+
+/* ============================================================
+   INLINE CRITICAL CSS — TETAP DI TEMA
+   FITUR: Menyembunyikan portal selama Auth Guard memeriksa sesi.
+   Alasan: harus aktif sebelum CSS/JS eksternal selesai dimuat.
+   ============================================================
+   ZDS GLOBAL AUTHENTICATION GUARD */
+html.zds-auth-pending body .container-scroller {
+  visibility: hidden !important;
+}
+
+]]></b:skin>
+
+  <!-- INLINE CRITICAL JS — TETAP DI TEMA | FITUR: Menambahkan zds-auth-pending sebelum render portal. -->
+  <script type='text/javascript'>
+  // <![CDATA[
+  (function () {
+    var path = window.location.pathname
+      .replace(/\/+$/, '')
+      .toLowerCase() || '/';
+
+    // Halaman Login tidak perlu menunggu Global Guard
+    if (path !== '/p/login.html') {
+      document.documentElement.classList.add('zds-auth-pending');
+    }
+  })();
+  // ]]>
+  </script>
+
+
+  <!-- ZDS JS — VIEW MODE -->
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/zds/layout/view-mode.js' type='text/javascript'/>
+  
+  <b:template-skin>
+    <![CDATA[
+      body#layout .content-wrapper { padding: 10px; }
+    ]]>
+  </b:template-skin>
+
+  <!-- ============================================================
+       ZDS CSS — EXTERNAL ASSETS v2.0.0
+       ============================================================ -->
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/css/zds/overrides/blogger-content.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/css/zds/overrides/dashboard-layout.css' rel='stylesheet'/>
+  <link href='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/css/zds/features/overview.css' rel='stylesheet'/>
+
+
+
+
+</head>
+
+<body class='loading with-welcome-text'>
+
+  <div class='container-scroller'>
+
+    <!-- ============================================================
+         NAVBAR
+         ============================================================ -->
+    <nav class='navbar default-layout col-lg-12 col-12 p-0 fixed-top d-flex align-items-top flex-row'>
+      <div class='text-center navbar-brand-wrapper d-flex align-items-center justify-content-start'>
+        <div class='me-3'>
+          <button aria-label='Ciutkan sidebar' class='navbar-toggler navbar-toggler align-self-center' data-bs-toggle='minimize' type='button'>
+            <span class='icon-menu'/>
+          </button>
+        </div>
+        <div>
+          <a class='navbar-brand brand-logo' expr:href='data:blog.homepageUrl'>
+            <img alt='logo' src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/images/logo.svg'/>
+          </a>
+          <a class='navbar-brand brand-logo-mini' expr:href='data:blog.homepageUrl'>
+            <img alt='logo' src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/images/logo-mini.svg'/>
+          </a>
+        </div>
+      </div>
+
+      <div class='navbar-menu-wrapper d-flex align-items-top'>
+        <ul class='navbar-nav'>
+          <li class='nav-item fw-semibold d-none d-lg-block ms-0'>
+            <h1 class='welcome-text'><span id='zds-greet'>Selamat datang</span>, <span class='text-black fw-bold'>Admin</span></h1>
+            <h3 class='welcome-sub-text'>Pusat akses Zaynayan Store</h3>
+          </li>
+        </ul>
+
+        <ul class='navbar-nav ms-auto'>
+          <li class='nav-item dropdown d-none d-lg-block'>
+            <a aria-expanded='false' class='nav-link dropdown-bordered dropdown-toggle dropdown-toggle-split' data-bs-toggle='dropdown' href='#' id='messageDropdown'>
+              Pilih Kategori
+            </a>
+            <div aria-labelledby='messageDropdown' class='dropdown-menu dropdown-menu-right navbar-dropdown preview-list pb-0'>
+              <a class='dropdown-item py-3'>
+                <p class='mb-0 fw-medium float-start'>Pilih Kategori</p>
+              </a>
+              <div class='dropdown-divider'/>
+              <a class='dropdown-item preview-item' expr:href='data:blog.homepageUrl + &quot;search/label/Legalitas&quot;'>
+                <div class='preview-item-content flex-grow py-2'>
+                  <p class='preview-subject ellipsis fw-medium text-dark'>Legalitas</p>
+                  <p class='fw-light small-text mb-0'>Dokumen legal perusahaan</p>
+                </div>
+              </a>
+              <a class='dropdown-item preview-item' expr:href='data:blog.homepageUrl + &quot;search/label/Infrastruktur&quot;'>
+                <div class='preview-item-content flex-grow py-2'>
+                  <p class='preview-subject ellipsis fw-medium text-dark'>Infrastruktur</p>
+                  <p class='fw-light small-text mb-0'>Server, DNS, cloud</p>
+                </div>
+              </a>
+              <a class='dropdown-item preview-item' expr:href='data:blog.homepageUrl + &quot;search/label/Operasional&quot;'>
+                <div class='preview-item-content flex-grow py-2'>
+                  <p class='preview-subject ellipsis fw-medium text-dark'>Operasional</p>
+                  <p class='fw-light small-text mb-0'>Aktivitas harian</p>
+                </div>
+              </a>
+              <a class='dropdown-item preview-item' expr:href='data:blog.homepageUrl + &quot;search/label/Payment&quot;'>
+                <div class='preview-item-content flex-grow py-2'>
+                  <p class='preview-subject ellipsis fw-medium text-dark'>Payment</p>
+                  <p class='fw-light small-text mb-0'>Midtrans, Tripay, dll.</p>
+                </div>
+              </a>
+            </div>
+          </li>
+
+          <li class='nav-item d-none d-lg-block'>
+            <div class='input-group date datepicker navbar-date-picker' id='datepicker-popup'>
+              <span class='input-group-addon input-group-prepend border-right'>
+                <span class='icon-calendar input-group-text calendar-icon'/>
+              </span>
+              <input class='form-control' id='zds-date' readonly='readonly' type='text'/>
+            </div>
+          </li>
+
+          <li class='nav-item'>
+            <form class='search-form' expr:action='data:blog.searchUrl'>
+              <i class='icon-search'/>
+              <input class='form-control' name='q' placeholder='Search Here' title='Search here' type='search'/>
+            </form>
+          </li>
+
+          <li class='nav-item dropdown'>
+            <a aria-label='Notifikasi' class='nav-link count-indicator' data-bs-toggle='dropdown' href='#' id='notificationDropdown'>
+              <i class='icon-bell'/>
+              <span class='count d-none' id='zds-notif-dot'/>
+            </a>
+            <div aria-labelledby='notificationDropdown' class='dropdown-menu dropdown-menu-right navbar-dropdown preview-list pb-0'>
+              <a class='dropdown-item py-3 border-bottom' href='/p/user-notifikasi.html'>
+                <p class='mb-0 fw-medium float-start'>Notifikasi Terbaru</p>
+                <span class='badge badge-pill badge-primary float-end'>Lihat semua</span>
+              </a>
+              <div id='zds-notif-list'>
+                <a class='dropdown-item preview-item py-3' href='/p/user-notifikasi.html'>
+                  <div class='preview-thumbnail'><i class='mdi mdi-bell-outline m-auto text-primary'/></div>
+                  <div class='preview-item-content'>
+                    <h6 class='preview-subject fw-normal text-dark mb-1'>Belum ada notifikasi baru</h6>
+                    <p class='fw-light small-text mb-0'>Lihat riwayat notifikasi</p>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <li class='nav-item dropdown'>
+            <a aria-expanded='false' aria-label='Pesan' class='nav-link count-indicator' data-bs-toggle='dropdown' href='#' id='countDropdown'>
+              <i class='icon-mail icon-lg'/>
+            </a>
+            <div aria-labelledby='countDropdown' class='dropdown-menu dropdown-menu-right navbar-dropdown preview-list pb-0'>
+              <a class='dropdown-item py-3' href='/p/chat-user.html'>
+                <p class='mb-0 fw-medium float-start'>Pesan Masuk</p>
+                <span class='badge badge-pill badge-primary float-end'>Lihat semua</span>
+              </a>
+              <div class='dropdown-divider'/>
+              <div id='zds-msg-list'>
+                <a class='dropdown-item preview-item' href='/p/chat-user.html'>
+                  <div class='preview-thumbnail'><i class='mdi mdi-email-outline m-auto text-primary'/></div>
+                  <div class='preview-item-content flex-grow py-2'>
+                    <p class='preview-subject ellipsis fw-medium text-dark'>Belum ada pesan baru</p>
+                    <p class='fw-light small-text mb-0'>Buka kotak pesan</p>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <li class='nav-item dropdown d-none d-lg-block user-dropdown'>
+            <a aria-expanded='false' aria-label='Menu akun' class='nav-link' data-bs-toggle='dropdown' href='#' id='UserDropdown'>
+              <img alt='Profile' class='img-xs rounded-circle' src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/images/faces/face8.jpg'/>
+            </a>
+            <div aria-labelledby='UserDropdown' class='dropdown-menu dropdown-menu-right navbar-dropdown'>
+              <div class='dropdown-header text-center'>
+                <img alt='Profile' class='img-md rounded-circle' src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/images/faces/face8.jpg'/>
+                <p class='mb-1 mt-3 fw-semibold'>Admin</p>
+                <p class='fw-light text-muted mb-0'>admin@zaynayan.com</p>
+              </div>
+              <a class='dropdown-item' href='/p/profil.html'><i class='dropdown-item-icon mdi mdi-account-outline text-primary me-2'/> Profil</a>
+              <a class='dropdown-item' href='/p/pengaturan.html'><i class='dropdown-item-icon mdi mdi-cog-outline text-primary me-2'/> Pengaturan</a>
+              <a class='dropdown-item' href='#' id='zds-logout-button'><i class='mdi mdi-logout me-2 text-primary'/> Keluar</a>
+            </div>
+          </li>
+        </ul>
+
+        <button aria-label='Buka menu' class='navbar-toggler navbar-toggler-right d-lg-none align-self-center' id='mobileSidebarToggle' type='button'>
+          <span class='mdi mdi-menu'/>
+        </button>
+      </div>
+    </nav>
+
+    <b:section class='navbar-section' id='navbar' maxwidgets='1' name='Navbar' showaddelement='no'>
+      <b:widget id='Navbar1' locked='true' title='Navbar' type='Navbar'>
+        <b:includable id='main'>&lt;script type=&quot;text/javascript&quot;&gt;
+    function setAttributeOnload(object, attribute, val) {
+      if(window.addEventListener) {
+        window.addEventListener(&#39;load&#39;,
+          function(){ object[attribute] = val; }, false);
+      } else {
+        window.attachEvent(&#39;onload&#39;, function(){ object[attribute] = val; });
+      }
+    }
+  &lt;/script&gt;
+&lt;div id=&quot;navbar-iframe-container&quot;&gt;&lt;/div&gt;
+&lt;script type=&quot;text/javascript&quot; src=&quot;https://apis.google.com/js/platform.js&quot;&gt;&lt;/script&gt;
+&lt;script type=&quot;text/javascript&quot;&gt;
+      gapi.load(&quot;gapi.iframes:gapi.iframes.style.bubble&quot;, function() {
+        if (gapi.iframes &amp;&amp; gapi.iframes.getContext) {
+          gapi.iframes.getContext().openChild({
+              url: &#39;https://www.blogger.com/navbar/8434412593668205218?origin\x3dhttp://localhost:80&#39;,
+              where: document.getElementById(&quot;navbar-iframe-container&quot;),
+              id: &quot;navbar-iframe&quot;
+          });
+        }
+      });
+    &lt;/script&gt;&lt;script type=&quot;text/javascript&quot;&gt;
+(function() {
+var script = document.createElement(&#39;script&#39;);
+script.type = &#39;text/javascript&#39;;
+script.src = &#39;//pagead2.googlesyndication.com/pagead/js/google_top_exp.js&#39;;
+var head = document.getElementsByTagName(&#39;head&#39;)[0];
+if (head) {
+head.appendChild(script);
+}})();
+&lt;/script&gt;
+</b:includable>
+      </b:widget>
+    </b:section>
+
+    <!-- ============================================================
+         PAGE BODY WRAPPER
+         ============================================================ -->
+    <div class='container-fluid page-body-wrapper'>
+
+      <!-- ============================================================
+           SIDEBAR
+           ============================================================ -->
+      <nav class='sidebar sidebar-offcanvas' id='sidebar'>
+        <b:section class='sidebar-section' id='sidebar' maxwidgets='1' name='Sidebar Widget' showaddelement='no'/>
+        <ul class='nav'>
+          <li class='nav-item' id='zds-dash'>
+            <a class='nav-link' expr:href='data:blog.homepageUrl'>
+              <i class='mdi mdi-view-dashboard menu-icon'/>
+              <span class='menu-title'>Dashboard</span>
+            </a>
+          </li>
+          <li class='nav-item zds-fallback'>
+            <a class='nav-link' href='/p/menu.html'>
+              <i class='mdi mdi-menu menu-icon'/>
+              <span class='menu-title'>Semua Menu</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- ============================================================
+           MAIN PANEL
+           ============================================================ -->
+      <div class='main-panel'>
+        <div class='content-wrapper'>
+
+          <b:section class='main-section' id='main' maxwidgets='1' name='Main' showaddelement='no'>
+            <b:widget id='Blog1' locked='true' title='Postingan Blog' type='Blog' version='2' visible='true'>
+              <b:widget-settings>
+                <b:widget-setting name='showDateHeader'>false</b:widget-setting>
+                <b:widget-setting name='showShareButtons'>true</b:widget-setting>
+                <b:widget-setting name='authorLabel'>Oleh</b:widget-setting>
+                <b:widget-setting name='showCommentLink'>true</b:widget-setting>
+                <b:widget-setting name='showAuthor'>true</b:widget-setting>
+                <b:widget-setting name='style.unittype'>TextAndImage</b:widget-setting>
+                <b:widget-setting name='timestampLabel'/>
+                <b:widget-setting name='reactionsLabel'/>
+                <b:widget-setting name='showAuthorProfile'>false</b:widget-setting>
+                <b:widget-setting name='style.layout'>1x1</b:widget-setting>
+                <b:widget-setting name='showLabels'>true</b:widget-setting>
+                <b:widget-setting name='showLocation'>false</b:widget-setting>
+                <b:widget-setting name='postLabelsLabel'/>
+                <b:widget-setting name='showTimestamp'>true</b:widget-setting>
+                <b:widget-setting name='postsPerAd'>1</b:widget-setting>
+                <b:widget-setting name='showBacklinks'>false</b:widget-setting>
+                <b:widget-setting name='showInlineAds'>false</b:widget-setting>
+                <b:widget-setting name='showReactions'>false</b:widget-setting>
+              </b:widget-settings>
+              <b:includable id='main' var='top'>
+                <b:include data='top' name='status-message'/>
+
+                <b:if cond='data:view.isHomepage'>
+                  <!-- DASHBOARD UTAMA (hanya URL root) -->
+                  <div class='pg-dashboard'>
+                    <div class='row'>
+                      <div class='col-12'>
+                        <div class='home-tab'>
+                          <ul class='nav nav-tabs' id='zds-home-tabs' role='tablist'>
+                            <li class='nav-item' role='presentation'>
+                              <button aria-controls='zds-pane-overview' aria-selected='true' class='nav-link active' data-zds-tab-target='zds-pane-overview' id='zds-tab-overview' role='tab' tabindex='0' type='button'>Overview</button>
+                            </li>
+                            <li class='nav-item' role='presentation'>
+                              <button aria-controls='zds-pane-workspace' aria-selected='false' class='nav-link' data-zds-tab-target='zds-pane-workspace' id='zds-tab-workspace' role='tab' tabindex='-1' type='button'>Ruang Kerja</button>
+                            </li>
+                            <li class='nav-item' role='presentation'>
+                              <button aria-controls='zds-pane-settings' aria-selected='false' class='nav-link' data-zds-tab-target='zds-pane-settings' id='zds-tab-settings' role='tab' tabindex='-1' type='button'>Pengaturan &amp; Akun</button>
+                            </li>
+                          </ul>
+
+                          <div class='tab-content zds-home-tab-content' id='zds-home-tab-content'>
+                            <div aria-labelledby='zds-tab-overview' class='tab-pane active' id='zds-pane-overview' role='tabpanel'>
+
+                              <div class='card card-rounded'>
+                                <div class='card-body'>
+
+                                  <!-- HEADER -->
+                                  <div class='d-flex justify-content-between align-items-center flex-wrap mb-3'>
+                                    <div>
+                                      <h4 class='card-title card-title-dash mb-1'>Data Layanan</h4>
+                                      <p class='text-muted mb-0'>Pemantauan data layanan dan akun operasional.</p>
+                                    </div>
+
+                                    <button class='btn btn-primary btn-sm mt-2 mt-md-0' disabled='disabled' id='zds-service-add' type='button'>
+                                      <i class='mdi mdi-plus'/> Tambah Layanan
+                                    </button>
+                                  </div>
+
+                                  <!-- TOOLBAR PENCARIAN -->
+                                  <div class='row mb-3'>
+                                    <div class='col-md-6 col-lg-4'>
+                                      <div class='input-group'>
+                                        <span class='input-group-text'>
+                                          <i class='mdi mdi-magnify'/>
+                                        </span>
+                                        <input class='form-control' disabled='disabled' id='zds-service-search' placeholder='Cari layanan...' type='search'/>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <!-- TABEL -->
+                                  <div class='table-responsive'>
+                                    <table class='table table-hover align-middle' id='zds-service-table'>
+                                      <thead>
+                                        <tr>
+                                          <th>No</th>
+                                          <th>Layanan</th>
+                                          <th>Deskripsi singkat</th>
+                                          <th>Status</th>
+                                          <th>Email</th>
+                                          <th>Link</th>
+                                          <th>Terakhir Diakses</th>
+                                          <th>
+                                            <span>Usia</span>
+                                            <button aria-expanded='false' aria-label='Informasi indikator usia' class='zds-age-info' data-tooltip='Hijau: usia kurang dari 70% interval pemeriksaan. Kuning: usia mencapai 70% hingga 100% interval pemeriksaan. Merah: usia sudah melebihi interval pemeriksaan.' type='button'>
+                                              <i class='mdi mdi-information-outline'/>
+                                            </button>
+                                          </th>
+                                          <th>Aksi</th>
+                                        </tr>
+                                      </thead>
+
+                                      <tbody id='zds-service-tbody'>
+                                        <tr>
+                                          <td class='text-center py-4' colspan='9'>
+                                            <span class='spinner-border spinner-border-sm text-primary'/>
+                                            <span class='ms-2'>Memuat data layanan...</span>
+                                          </td>
+                                        </tr>
+                                      </tbody>
+                                    </table>
+                                  </div>
+
+                                  <!-- FOOTER DAN PAGINATION -->
+                                  <div class='d-flex justify-content-between align-items-center flex-wrap mt-3'>
+                                    <small class='text-muted' id='zds-service-info'>
+                                      Memuat data...
+                                    </small>
+
+                                    <nav aria-label='Navigasi halaman data layanan'>
+                                      <ul class='pagination pagination-sm mb-0'>
+                                        <li class='page-item disabled'>
+                                          <span class='page-link'>Sebelumnya</span>
+                                        </li>
+                                        <li class='page-item active'>
+                                          <span class='page-link'>1</span>
+                                        </li>
+                                        <li class='page-item disabled'>
+                                          <span class='page-link'>Berikutnya</span>
+                                        </li>
+                                      </ul>
+                                    </nav>
+                                  </div>
+
+                                </div>
+                              </div>
+                            </div>
+
+                            <div aria-labelledby='zds-tab-workspace' class='tab-pane' id='zds-pane-workspace' role='tabpanel'>
+                              <div class='row' id='zds-workspace-cards'/>
+                            </div>
+
+                            <div aria-labelledby='zds-tab-settings' class='tab-pane' id='zds-pane-settings' role='tabpanel'>
+                              <div class='row' id='zds-settings-cards'/>
+                            </div>
+                          </div>
+
+                          <!-- ============================================================
+                               ZDS OVERVIEW &#8212; FORM MODAL TAMBAH / EDIT LAYANAN
+                               ============================================================ -->
+
+                          <div aria-hidden='true' aria-labelledby='zds-service-modal-title' class='modal fade' id='zds-service-modal' tabindex='-1'>
+
+                            <div class='modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable'>
+
+                              <div class='modal-content'>
+
+                                <!-- HEADER MODAL -->
+                                <div class='modal-header'>
+                                  <div>
+                                    <h5 class='modal-title' id='zds-service-modal-title'>
+                                      Tambah Layanan
+                                    </h5>
+                                    <p class='text-muted small mb-0'>
+                                      Lengkapi informasi layanan yang akan dipantau.
+                                    </p>
+                                  </div>
+
+                                  <button aria-label='Tutup' class='btn-close' data-bs-dismiss='modal' type='button'>
+                                  </button>
+                                </div>
+
+                                <!-- BODY MODAL -->
+                                <div class='modal-body'>
+
+                                  <form id='zds-service-form'>
+
+                                    <div class='alert alert-danger d-none' id='zds-service-form-message' role='alert'>
+                                    </div>
+
+                                    <div class='row g-3'>
+
+                                      <!-- NAMA LAYANAN -->
+                                      <div class='col-md-6'>
+                                        <label class='form-label' for='zds-service-name'>
+                                          Nama Layanan <span class='text-danger'>*</span>
+                                        </label>
+                                        <input class='form-control' id='zds-service-name' name='layanan' placeholder='Contoh: Google Analytics' required='required' type='text'/>
+                                      </div>
+
+                                      <!-- EMAIL -->
+                                      <div class='col-md-6'>
+                                        <label class='form-label' for='zds-service-email'>
+                                          Email <span class='text-danger'>*</span>
+                                        </label>
+                                        <input class='form-control' id='zds-service-email' name='email' placeholder='nama@email.com' required='required' type='email'/>
+                                      </div>
+
+                                      <!-- STATUS: KHUSUS MODE EDIT -->
+                                      <div class='col-12 d-none' id='zds-service-status-wrapper'>
+                                        <label class='form-label' for='zds-service-status'>
+                                          Status Layanan
+                                        </label>
+                                        <select class='form-select' id='zds-service-status' name='status'>
+                                          <option value='true'>Aktif</option>
+                                          <option value='false'>Nonaktif</option>
+                                        </select>
+                                      </div>
+
+                                      <!-- DESKRIPSI -->
+                                      <div class='col-12'>
+                                        <label class='form-label' for='zds-service-description'>
+                                          Deskripsi Singkat <span class='text-danger'>*</span>
+                                        </label>
+                                        <textarea class='form-control' id='zds-service-description' name='deskripsi' placeholder='Jelaskan kegunaan layanan ini...' required='required' rows='3'/>
+                                      </div>
+
+                                      <!-- URL -->
+                                      <div class='col-12'>
+                                        <label class='form-label' for='zds-service-url'>
+                                          URL Layanan <span class='text-danger'>*</span>
+                                        </label>
+                                        <input class='form-control' id='zds-service-url' name='url' placeholder='https://example.com' required='required' type='url'/>
+                                        <small class='form-text text-muted'>
+                                          Masukkan alamat lengkap yang diawali https:// atau http://.
+                                        </small>
+                                      </div>
+
+                                      <!-- TANGGAL TERAKHIR DIAKSES -->
+                                      <div class='col-md-6'>
+                                        <label class='form-label' for='zds-service-last-accessed'>
+                                          Terakhir Diakses <span class='text-danger'>*</span>
+                                        </label>
+                                        <input class='form-control' id='zds-service-last-accessed' name='terakhir_diakses' required='required' type='date'/>
+                                      </div>
+
+                                      <!-- INTERVAL PEMERIKSAAN -->
+                                      <div class='col-md-6'>
+                                        <label class='form-label' for='zds-service-interval'>
+                                          Interval Pemeriksaan
+                                        </label>
+                                        <div class='input-group'>
+                                          <input class='form-control' id='zds-service-interval' min='1' name='interval_pemeriksaan_hari' step='1' type='number' value='30'/>
+                                          <span class='input-group-text'>Hari</span>
+                                        </div>
+                                        <small class='form-text text-muted'>
+                                          Kosongkan untuk menggunakan nilai standar 30 hari.
+                                        </small>
+                                      </div>
+
+                                    </div>
+
+                                  </form>
+
+                                </div>
+
+                                <!-- FOOTER MODAL -->
+                                <div class='modal-footer'>
+                                  <button class='btn btn-light' data-bs-dismiss='modal' type='button'>
+                                    Batal
+                                  </button>
+
+                                  <button class='btn btn-primary' disabled='disabled' id='zds-service-save' type='button'>
+                                    <i class='mdi mdi-content-save me-1'/>
+                                    Simpan
+                                  </button>
+                                </div>
+
+                              </div>
+                            </div>
+                          </div>
+
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                <b:else/>
+                <b:if cond='data:blog.pageType != &quot;item&quot; and data:blog.pageType != &quot;static_page&quot;'>
+                  <div class='blog-posts hfeed'>
+                    <b:loop values='data:posts' var='post'>
+                      <div class='post-card'>
+                        <b:if cond='data:post.title'>
+                          <h2 class='post-title'>
+                            <a expr:href='data:post.url'><data:post.title/></a>
+                          </h2>
+                        </b:if>
+
+                        <div class='post-meta'>
+                          <span><i class='mdi mdi-calendar'/><data:post.timestamp/></span>
+                          <b:if cond='data:post.author'>
+                            <span><i class='mdi mdi-account'/><data:post.author/></span>
+                          </b:if>
+                          <b:if cond='data:post.numberOfComments &gt; 0'>
+                            <span><i class='mdi mdi-comment'/><data:post.numberOfComments/> komentar</span>
+                          </b:if>
+                        </div>
+
+                        <div class='post-snippet'>
+                          <b:if cond='data:post.snippet'>
+                            <data:post.snippet/>
+                          <b:else/>
+                            <data:post.body/>
+                          </b:if>
+                        </div>
+
+                        <b:if cond='data:post.labels'>
+                          <div class='post-labels'>
+                            <i class='mdi mdi-tag'/>
+                            <b:loop values='data:post.labels' var='label'>
+                              <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                            </b:loop>
+                          </div>
+                        </b:if>
+
+                        <a class='read-more' expr:href='data:post.url'>Baca Selengkapnya <i class='mdi mdi-arrow-right'/></a>
+                      </div>
+                    </b:loop>
+                  </div>
+
+                  <b:include name='nextprev'/>
+                <b:else/>
+                  <b:if cond='data:blog.pageType == &quot;static_page&quot;'>
+                    <b:loop values='data:posts' var='post'>
+                      <!-- Static page classification uses Blogger switch/case; avoids unsupported compound condition expressions. -->
+                      <b:switch var='data:post.title'>
+                        <b:case value='Legalitas'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-legalitas'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Infrastruktur'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-infrastruktur'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Operasional'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-operasional'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Payment'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-payment'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Supplier'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-supplier'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Distribusi'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-distribusi'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Support'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-support'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Notifikasi'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-notifikasi'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Pesan'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-pesan'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Pengaturan'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-pengaturan'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='Akun'/>
+                        <!-- GROUP PAGE: .zds-group remains the source for Dashboard and sidebar -->
+                        <div class='post-card pg-group page-akun'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:case value='AHU PTP'/>
+                        <!-- SUBMENU PAGE: preserve AHU PTP-specific identity -->
+                        <div class='post-card pg-submenu page-ahu-ptp'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                        <b:default/>
+                        <!-- Other submenu pages -->
+                        <div class='post-card pg-submenu'>
+
+                          <b:if cond='data:post.title'>
+                            <h2 class='post-title'>
+                              <data:post.title/>
+                            </h2>
+                          </b:if>
+
+                          <div class='post-body'>
+                            <data:post.body/>
+                          </div>
+
+                          <b:if cond='data:post.labels'>
+                            <div class='post-labels'>
+                              <i class='mdi mdi-tag'/>
+                              <b:loop values='data:post.labels' var='label'>
+                                <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                              </b:loop>
+                            </div>
+                          </b:if>
+                        </div>
+                      </b:switch>
+                      <b:include data='post' name='comments'/>
+                    </b:loop>
+                    <b:include name='nextprev'/>
+                  <b:else/>
+                    <!-- ITEM / POST DETAIL: dipertahankan terpisah dari static_page -->
+                    <b:loop values='data:posts' var='post'>
+                      <div class='post-card'>
+
+                      <b:if cond='data:post.title'>
+                        <h2 class='post-title'>
+                          <data:post.title/>
+                        </h2>
+                      </b:if>
+
+                      <div class='post-body'>
+                        <data:post.body/>
+                      </div>
+
+                      <b:if cond='data:post.labels'>
+                        <div class='post-labels'>
+                          <i class='mdi mdi-tag'/>
+                          <b:loop values='data:post.labels' var='label'>
+                            <a expr:href='data:label.url' rel='tag'><data:label.name/></a>
+                          </b:loop>
+                        </div>
+                      </b:if>
+                      </div>
+                      <b:include data='post' name='comments'/>
+                    </b:loop>
+                    <b:include name='nextprev'/>
+                  </b:if>
+                </b:if>
+                </b:if>
+              </b:includable>
+              <b:includable id='aboutPostAuthor'>
+  <div class='author-name'>
+    <a class='g-profile' expr:href='data:post.author.profileUrl' rel='author' title='author profile'>
+      <span>
+        <data:post.author.name/>
+      </span>
+    </a>
+  </div>
+  <div>
+    <span class='author-desc'>
+      <data:post.author.aboutMe/>
+    </span>
+  </div>
+</b:includable>
+              <b:includable id='addComments'>
+  <a expr:href='data:post.commentsUrl' expr:onclick='data:post.commentsUrlOnclick'>
+    <b:message name='messages.postAComment'/>
+  </a>
+</b:includable>
+              <b:includable id='blogThisShare'>
+  <b:with value='&quot;window.open(this.href, \&quot;_blank\&quot;, \&quot;height=270,width=475\&quot;); return false;&quot;' var='onclick'>
+    <b:include name='platformShare'/>
+  </b:with>
+</b:includable>
+              <b:includable id='bylineByName' var='byline'>
+  <b:switch var='data:byline.name'>
+  <b:case value='share'/>
+    <b:include cond='data:post.shareUrl' name='postShareButtons'/>
+  <b:case value='comments'/>
+    <b:include cond='data:post.allowComments' name='postCommentsLink'/>
+  <b:case value='location'/>
+    <b:include cond='data:post.location' name='postLocation'/>
+  <b:case value='timestamp'/>
+    <b:include cond='not data:view.isPage' name='postTimestamp'/>
+  <b:case value='author'/>
+    <b:include name='postAuthor'/>
+  <b:case value='labels'/>
+    <b:include cond='data:post.labels' name='postLabels'/>
+  <b:case value='icons'/>
+    <b:include cond='data:post.emailPostUrl' name='emailPostIcon'/>
+  </b:switch>
+</b:includable>
+              <b:includable id='bylineRegion' var='regionItems'>
+  <b:loop values='data:regionItems' var='byline'>
+    <b:include data='byline' name='bylineByName'/>
+  </b:loop>
+</b:includable>
+              <b:includable id='comment-form' var='post'>
+                <div class='comment-form'>
+                  <a name='comment-form'/>
+                  <h4 id='comment-post-message'><data:postCommentMsg/></h4>
+                  <p><data:blogCommentMessage/></p>
+                  <data:blogTeamBlogMessage/>
+                  <a expr:href='data:post.commentFormIframeSrc' id='comment-editor-src'/>
+                  <iframe allowtransparency='true' class='blogger-iframe-colorize blogger-comment-from-post' expr:height='data:cmtIframeInitialHeight' frameborder='0' id='comment-editor' name='comment-editor' src='' width='100%'/>
+                  <data:post.cmtfpIframe/>
+                  <script type='text/javascript'>
+                    BLOG_CMT_createIframe(&#39;<data:post.appRpcRelayPath/>&#39;);
+                  </script>
+                </div>
+              </b:includable>
+              <b:includable id='commentAuthorAvatar'>
+  <div class='avatar-image-container'>
+    <img class='author-avatar' expr:src='data:comment.authorAvatarSrc' height='35' width='35'/>
+  </div>
+</b:includable>
+              <b:includable id='commentDeleteIcon' var='comment'>
+  <span expr:class='&quot;item-control &quot; + data:comment.adminClass'>
+    <b:if cond='data:showCmtPopup'>
+      <div class='goog-toggle-button'>
+        <div class='goog-inline-block comment-action-icon'/>
+      </div>
+    <b:else/>
+      <a class='comment-delete' expr:href='data:comment.deleteUrl' expr:title='data:messages.deleteComment'>
+        <img src='https://resources.blogblog.com/img/icon_delete13.gif'/>
+      </a>
+    </b:if>
+  </span>
+</b:includable>
+              <b:includable id='commentForm' var='post'>
+  <div class='comment-form'>
+    <a name='comment-form'/>
+    <h4 id='comment-post-message'><data:messages.postAComment/></h4>
+    <b:if cond='data:this.messages.blogComment != &quot;&quot;'>
+      <p><data:this.messages.blogComment/></p>
+    </b:if>
+    <b:include data='post' name='commentFormIframeSrc'/>
+    <iframe allowtransparency='allowtransparency' class='blogger-iframe-colorize blogger-comment-from-post' expr:height='data:cmtIframeInitialHeight ?: &quot;90px&quot;' frameborder='0' id='comment-editor' name='comment-editor' src='' width='100%'/>
+    <data:post.cmtfpIframe/>
+    <script type='text/javascript'>
+      BLOG_CMT_createIframe(&#39;<data:post.appRpcRelayPath/>&#39;);
+    </script>
+  </div>
+</b:includable>
+              <b:includable id='commentFormIframeSrc' var='post'>
+  <a expr:href='data:post.commentFormIframeSrc' id='comment-editor-src'/>
+</b:includable>
+              <b:includable id='commentItem' var='comment'>
+  <div class='comment' expr:id='&quot;c&quot; + data:comment.id'>
+    <b:include cond='data:blog.enabledCommentProfileImages' name='commentAuthorAvatar'/>
+
+    <div class='comment-block'>
+      <div class='comment-author'>
+        <b:if cond='data:comment.authorUrl'>
+          <b:message name='messages.authorSaidWithLink'>
+            <b:param expr:value='data:comment.author' name='authorName'/>
+            <b:param expr:value='data:comment.authorUrl' name='authorUrl'/>
+          </b:message>
+        <b:else/>
+          <b:message name='messages.authorSaid'>
+            <b:param expr:value='data:comment.author' name='authorName'/>
+          </b:message>
+        </b:if>
+      </div>
+      <div expr:class='&quot;comment-body&quot; + (data:comment.isDeleted ? &quot; deleted&quot; : &quot;&quot;)'>
+        <data:comment.body/>
+      </div>
+      <div class='comment-footer'>
+        <span class='comment-timestamp'>
+          <a expr:href='data:comment.url' title='comment permalink'>
+            <data:comment.timestamp/>
+          </a>
+          <b:include data='comment' name='commentDeleteIcon'/>
+        </span>
+      </div>
+    </div>
+  </div>
+</b:includable>
+              <b:includable id='commentList' var='comments'>
+  <div id='comments-block'>
+    <b:loop values='data:comments' var='comment'>
+      <b:include data='comment' name='commentItem'/>
+    </b:loop>
+  </div>
+</b:includable>
+              <b:includable id='commentPicker' var='post'>
+  <b:if cond='data:post.showThreadedComments'>
+    <b:include data='post' name='threadedComments'/>
+  <b:else/>
+    <b:include data='post' name='comments'/>
+  </b:if>
+</b:includable>
+              <b:includable id='comments' var='post'>
+                <b:if cond='data:post.allowComments'>
+                  <div class='comments' id='comments'>
+                    <h4><data:post.commentLabelFull/>:</h4>
+                    <b:if cond='data:post.commentPagingRequired'>
+                      <span class='paging-control-container'>
+                        <b:if cond='data:post.hasOlderLinks'>
+                          <a expr:href='data:post.oldestLinkUrl'><data:post.oldestLinkText/></a>
+                          <a expr:href='data:post.olderLinkUrl'><data:post.olderLinkText/></a>
+                        </b:if>
+                        <data:post.commentRangeText/>
+                        <b:if cond='data:post.hasNewerLinks'>
+                          <a expr:href='data:post.newerLinkUrl'><data:post.newerLinkText/></a>
+                          <a expr:href='data:post.newestLinkUrl'><data:post.newestLinkText/></a>
+                        </b:if>
+                      </span>
+                    </b:if>
+
+                    <div expr:id='data:widget.instanceId + &quot;_comments-block-wrapper&quot;'>
+                      <dl expr:class='data:post.avatarIndentClass' id='comments-block'>
+                        <b:loop values='data:post.comments' var='comment'>
+                          <dt expr:class='&quot;comment-author &quot; + data:comment.authorClass' expr:id='data:comment.anchorName'>
+                            <b:if cond='data:comment.favicon'>
+                              <img expr:src='data:comment.favicon' height='16px' style='margin-bottom:-2px;' width='16px'/>
+                            </b:if>
+                            <a expr:name='data:comment.anchorName'/>
+                            <b:if cond='data:blog.enabledCommentProfileImages'>
+                              <data:comment.authorAvatarImage/>
+                            </b:if>
+                            <b:if cond='data:comment.authorUrl'>
+                              <a expr:href='data:comment.authorUrl' rel='nofollow'><data:comment.author/></a>
+                            <b:else/>
+                              <data:comment.author/>
+                            </b:if>
+                            <data:commentPostedByMsg/>
+                          </dt>
+                          <dd class='comment-body' expr:id='data:widget.instanceId + data:comment.cmtBodyIdPostfix'>
+                            <b:if cond='data:comment.isDeleted'>
+                              <span class='deleted-comment'><data:comment.body/></span>
+                            <b:else/>
+                              <p><data:comment.body/></p>
+                            </b:if>
+                          </dd>
+                          <dd class='comment-footer'>
+                            <span class='comment-timestamp'>
+                              <a expr:href='data:comment.url' title='comment permalink'>
+                                <data:comment.timestamp/>
+                              </a>
+                            </span>
+                          </dd>
+                        </b:loop>
+                      </dl>
+                    </div>
+
+                    <p class='comment-footer'>
+                      <b:if cond='data:post.embedCommentForm'>
+                        <b:if cond='data:post.allowNewComments'>
+                          <b:include data='post' name='comment-form'/>
+                        <b:else/>
+                          <data:post.noNewCommentsText/>
+                        </b:if>
+                      <b:elseif cond='data:post.allowComments'/>
+                        <a expr:href='data:post.addCommentUrl' expr:onclick='data:post.addCommentOnclick'><data:postCommentMsg/></a>
+                      </b:if>
+                    </p>
+                  </div>
+                </b:if>
+              </b:includable>
+              <b:includable id='commentsLink'>
+  <a class='comment-link' expr:href='data:post.commentsUrl' expr:onclick='data:post.commentsUrlOnclick'>
+    <b:if cond='data:post.numberOfComments &gt; 0'>
+      <b:message name='messages.numberOfComments'>
+        <b:param expr:value='data:post.numberOfComments' name='numComments'/>
+      </b:message>
+    <b:else/>
+      <data:messages.postAComment/>
+    </b:if>
+  </a>
+</b:includable>
+              <b:includable id='commentsLinkIframe'>
+  <!-- G+ comments, no longer available. The includable is retained for backwards-compatibility. -->
+</b:includable>
+              <b:includable id='commentsTitle'>
+  <h3 class='title'><data:messages.comments/></h3>
+</b:includable>
+              <b:includable id='defaultAdUnit'>
+  <ins class='adsbygoogle' data-ad-format='auto' expr:data-ad-client='data:adClientId ?: data:blog.adsenseClientId' expr:data-ad-host='data:blog.adsenseHostId' expr:style='data:style ?: &quot;display: block;&quot;'>
+    <b:attr cond='not data:blog.analytics4' expr:value='data:blog.analyticsAccountNumber' name='data-analytics-uacct'/>
+  </ins>
+  <script>
+   (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</b:includable>
+              <b:includable id='emailPostIcon'>
+  <span class='byline post-icons'>
+    <!-- email post links -->
+    <span class='item-action'>
+      <a expr:href='data:post.emailPostUrl' expr:title='data:messages.emailPost'>
+        <b:include data='{ iconClass: &quot;touch-icon sharing-icon&quot; }' name='emailIcon'/>
+      </a>
+    </span>
+  </span>
+</b:includable>
+              <b:includable id='facebookShare'>
+  <b:with value='&quot;window.open(this.href, \&quot;_blank\&quot;, \&quot;height=430,width=640\&quot;); return false;&quot;' var='onclick'>
+    <b:include name='platformShare'/>
+  </b:with>
+</b:includable>
+              <b:includable id='feedLinks'>
+  <b:if cond='!data:view.isPost'> <!-- Blog feed links -->
+    <b:if cond='data:feedLinks'>
+      <div class='blog-feeds'>
+        <b:include data='feedLinks' name='feedLinksBody'/>
+      </div>
+    </b:if>
+  <b:else/> <!--Post feed links -->
+    <div class='post-feeds'>
+      <b:loop values='data:posts' var='post'>
+        <b:if cond='data:post.allowComments and data:post.feedLinks'>
+          <b:include data='post.feedLinks' name='feedLinksBody'/>
+        </b:if>
+      </b:loop>
+    </div>
+  </b:if>
+</b:includable>
+              <b:includable id='feedLinksBody' var='links'>
+  <div class='feed-links'>
+  <data:messages.subscribeTo/>
+  <b:loop values='data:links' var='f'>
+     <a class='feed-link' expr:href='data:f.url' expr:type='data:f.mimeType' target='_blank'><data:f.name/> (<data:f.feedType/>)</a>
+  </b:loop>
+  </div>
+</b:includable>
+              <b:includable id='footerBylines'>
+  <b:if cond='data:widgets.Blog.first.footerBylines'>
+    <b:loop index='i' values='data:widgets.Blog.first.footerBylines' var='region'>
+      <b:if cond='not data:region.items.empty'>
+        <div expr:class='&quot;post-footer-line post-footer-line-&quot; + (data:i + 1)'>
+          <b:with value='&quot;footer-&quot; + (data:i + 1)' var='regionName'>
+            <b:include data='region.items' name='bylineRegion'/>
+          </b:with>
+        </div>
+      </b:if>
+    </b:loop>
+  </b:if>
+</b:includable>
+              <b:includable id='googlePlusShare'>
+</b:includable>
+              <b:includable id='headerByline'>
+  <b:if cond='data:widgets.Blog.first.headerByline'>
+    <div class='post-header'>
+      <div class='post-header-line-1'>
+        <b:with value='&quot;header-1&quot;' var='regionName'>
+          <b:include data='data:widgets.Blog.first.headerByline.items' name='bylineRegion'/>
+        </b:with>
+      </div>
+    </div>
+  </b:if>
+</b:includable>
+              <b:includable id='homePageLink'>
+  <a class='home-link' expr:href='data:blog.homepageUrl'>
+    <data:messages.home/>
+  </a>
+</b:includable>
+              <b:includable id='iframeComments' var='post'>
+  <!-- G+ comments, no longer available. The includable is retained for backwards-compatibility. -->
+</b:includable>
+              <b:includable id='inlineAd' var='post'>
+  <b:if cond='!data:view.isPreview'>
+    <b:if cond='data:this.adCode or data:this.adClientId or data:blog.adsenseClientId'>
+      <!-- Ad -->
+      <div class='inline-ad'>
+        <b:if cond='data:this.adCode != &quot;&quot;'>
+          <data:this.adCode/>
+        <b:else/>
+          <b:include cond='data:this.adClientId or data:blog.adsenseClientId' name='defaultAdUnit'/>
+        </b:if>
+      </div>
+    </b:if>
+  <b:else/>
+    <div class='inline-ad'>
+      <div class='inline-ad-placeholder'>
+        <span><b:message name='messages.adsGoHere'/></span>
+      </div>
+    </div>
+  </b:if>
+</b:includable>
+              <b:includable id='linkShare'>
+  <b:with value='&quot;window.prompt(\&quot;Copy to clipboard: Ctrl+C, Enter\&quot;, \&quot;&quot; + data:originalUrl + &quot;\&quot;); return false;&quot;' var='onclick'>
+    <b:include name='platformShare'/>
+  </b:with>
+</b:includable>
+              <b:includable id='nextPageLink'>
+  <a class='blog-pager-older-link' expr:href='data:olderPageUrl' expr:id='data:widget.instanceId + &quot;_blog-pager-older-link&quot;' expr:title='data:messages.olderPosts'>
+    <data:messages.olderPosts/>
+  </a>
+</b:includable>
+              <b:includable id='nextprev'>
+                <div class='blog-pager' id='blog-pager'>
+                  <b:if cond='data:newerPageUrl'>
+                    <a class='blog-pager-newer-link' expr:href='data:newerPageUrl' expr:title='data:newerPageTitle'>
+                      <i class='mdi mdi-chevron-left'/> Sebelumnya
+                    </a>
+                  </b:if>
+                  <a class='home-link' expr:href='data:blog.homepageUrl'>Beranda</a>
+                  <b:if cond='data:olderPageUrl'>
+                    <a class='blog-pager-older-link' expr:href='data:olderPageUrl' expr:title='data:olderPageTitle'>
+                      Berikutnya <i class='mdi mdi-chevron-right'/>
+                    </a>
+                  </b:if>
+                </div>
+              </b:includable>
+              <b:includable id='otherSharingButton'>
+  <span class='sharing-platform-button sharing-element-other' expr:aria-label='data:messages.shareToOtherApps.escaped' expr:data-url='data:originalUrl' expr:title='data:messages.shareToOtherApps.escaped' role='menuitem' tabindex='-1'>
+    <b:with value='{key: &quot;sharingOther&quot;}' var='platform'>
+      <b:include name='sharingPlatformIcon'/>
+    </b:with>
+    <span class='platform-sharing-text'><data:messages.shareOtherApps.escaped/></span>
+  </span>
+</b:includable>
+              <b:includable id='platformShare'>
+  <a expr:class='&quot;goog-inline-block sharing-&quot; + data:platform.key' expr:data-url='data:originalUrl' expr:href='data:shareUrl + &quot;&amp;target=&quot; + data:platform.target' expr:onclick='data:onclick ? data:onclick : &quot;&quot;' expr:title='data:platform.shareMessage' target='_blank'>
+    <span class='share-button-link-text'>
+      <data:platform.shareMessage/>
+    </span>
+  </a>
+</b:includable>
+              <b:includable id='post' var='post'>
+  <div class='post'>
+    <b:include data='post' name='postMeta'/>
+    <b:include data='post' name='postTitle'/>
+    <b:include name='headerByline'/>
+    <b:if cond='data:view.isSingleItem'>
+      <b:include data='post' name='postBody'/>
+    <b:else/>
+      <b:include data='post' name='postBodySnippet'/>
+      <b:include data='post' name='postJumpLink'/>
+    </b:if>
+    <b:include data='post' name='postFooter'/>
+  </div>
+</b:includable>
+              <b:includable id='postAuthor'>
+  <span class='byline post-author vcard'>
+    <span class='post-author-label'>
+      <data:byline.label/>
+    </span>
+    <span class='fn'>
+      <b:if cond='data:post.author.profileUrl'>
+        <meta expr:content='data:post.author.profileUrl'/>
+        <a class='g-profile' expr:href='data:post.author.profileUrl' rel='author' title='author profile'>
+          <span><data:post.author.name/></span>
+        </a>
+      <b:else/>
+        <span><data:post.author.name/></span>
+      </b:if>
+    </span>
+  </span>
+</b:includable>
+              <b:includable id='postBody' var='post'>
+  <!-- If metaDescription is empty, use the post body as the schema.org description too, for G+/FB snippeting. -->
+  <div class='post-body entry-content float-container' expr:id='&quot;post-body-&quot; + data:post.id'>
+    <data:post.body/>
+  </div>
+</b:includable>
+              <b:includable id='postBodySnippet' var='post'>
+  <b:include data='post' name='postBody'/>
+</b:includable>
+              <b:includable id='postCommentsAndAd' var='post'>
+  <article class='post-outer-container'>
+    <!-- Post title and body -->
+    <div class='post-outer'>
+      <b:include data='post' name='post'/>
+    </div>
+
+    <!-- Comments -->
+    <b:include cond='data:view.isSingleItem' data='post' name='commentPicker'/>
+
+    <!-- Show ad inside post container, after comments, if single item. -->
+    <b:include cond='data:view.isSingleItem and data:post.includeAd' data='post' name='inlineAd'/>
+  </article>
+
+  <!-- Show ad outside post container (between posts) for feed pages. -->
+  <b:include cond='data:view.isMultipleItems and data:post.includeAd' data='post' name='inlineAd'/>
+</b:includable>
+              <b:includable id='postCommentsLink'>
+  <b:if cond='data:view.isMultipleItems'>
+    <span class='byline post-comment-link container'>
+      <b:include cond='data:post.commentSource != 1' name='commentsLink'/>
+    </span>
+  </b:if>
+</b:includable>
+              <b:includable id='postFooter' var='post'>
+  <div class='post-footer'>
+    <b:include name='footerBylines'/>
+    <b:include data='post' name='postFooterAuthorProfile'/>
+  </div>
+</b:includable>
+              <b:includable id='postFooterAuthorProfile' var='post'>
+  <b:if cond='data:post.author.aboutMe and data:view.isPost'>
+    <div class='author-profile'>
+      <b:if cond='data:post.author.authorPhoto.url'>
+        <img class='author-image' expr:src='data:post.author.authorPhoto.url' width='50px'/>
+        <div class='author-about'>
+          <b:include data='post' name='aboutPostAuthor'/>
+        </div>
+      <b:else/>
+        <b:include data='post' name='aboutPostAuthor'/>
+      </b:if>
+    </div>
+  </b:if>
+</b:includable>
+              <b:includable id='postHeader' var='post'>
+  <b:include name='headerByline'/>
+</b:includable>
+              <b:includable id='postJumpLink' var='post'>
+  <div class='jump-link flat-button'>
+    <a expr:href='data:post.url fragment &quot;more&quot;' expr:title='data:post.title'>
+      <b:eval expr='data:blog.jumpLinkMessage'/>
+    </a>
+  </div>
+</b:includable>
+              <b:includable id='postLabels'>
+  <span class='byline post-labels'>
+    <span class='byline-label'><data:byline.label/></span>
+    <b:loop index='i' values='data:post.labels' var='label'>
+      <a expr:href='data:label.url' rel='tag'>
+        <data:label.name/>
+      </a>
+    </b:loop>
+  </span>
+</b:includable>
+              <b:includable id='postLocation'>
+  <span class='byline post-location'>
+    <data:byline.label/>
+    <a expr:href='data:post.location.mapsUrl' target='_blank'><data:post.location.name/></a>
+  </span>
+</b:includable>
+              <b:includable id='postMeta' var='post'>
+  <b:include data='post' name='postMetadataJSON'/>
+</b:includable>
+              <b:includable id='postMetadataJSONImage'>
+  &quot;image&quot;: {
+    &quot;@type&quot;: &quot;ImageObject&quot;,
+    <b:if cond='data:post.featuredImage.isResizable'>
+    &quot;url&quot;: &quot;<b:eval expr='resizeImage(data:post.featuredImage, 1200, &quot;1200:630&quot;)'/>&quot;,
+    &quot;height&quot;: 630,
+    &quot;width&quot;: 1200
+    <b:else/>
+    &quot;url&quot;: &quot;https://blogger.googleusercontent.com/img/b/U2hvZWJveA/AVvXsEgfMvYAhAbdHksiBA24JKmb2Tav6K0GviwztID3Cq4VpV96HaJfy0viIu8z1SSw_G9n5FQHZWSRao61M3e58ImahqBtr7LiOUS6m_w59IvDYwjmMcbq3fKW4JSbacqkbxTo8B90dWp0Cese92xfLMPe_tg11g/w1200/&quot;,
+    &quot;height&quot;: 348,
+    &quot;width&quot;: 1200
+    </b:if>
+  },
+</b:includable>
+              <b:includable id='postMetadataJSONPublisher'>
+ &quot;publisher&quot;: {
+    &quot;@type&quot;: &quot;Organization&quot;,
+    &quot;name&quot;: &quot;Blogger&quot;,
+    &quot;logo&quot;: {
+      &quot;@type&quot;: &quot;ImageObject&quot;,
+      &quot;url&quot;: &quot;https://blogger.googleusercontent.com/img/b/U2hvZWJveA/AVvXsEgfMvYAhAbdHksiBA24JKmb2Tav6K0GviwztID3Cq4VpV96HaJfy0viIu8z1SSw_G9n5FQHZWSRao61M3e58ImahqBtr7LiOUS6m_w59IvDYwjmMcbq3fKW4JSbacqkbxTo8B90dWp0Cese92xfLMPe_tg11g/h60/&quot;,
+      &quot;width&quot;: 206,
+      &quot;height&quot;: 60
+    }
+  },
+</b:includable>
+              <b:includable id='postPagination'>
+  <div class='blog-pager container' id='blog-pager'>
+    <b:include cond='data:newerPageUrl' name='previousPageLink'/>
+    <b:include cond='data:olderPageUrl' name='nextPageLink'/>
+    <b:include cond='data:view.url != data:blog.homepageUrl' name='homePageLink'/>
+  </div>
+</b:includable>
+              <b:includable id='postReactions'>
+  <!-- Reaction feature no longer available. The includable is retained for backwards-compatibility. -->
+</b:includable>
+              <b:includable id='postShareButtons'>
+  <div class='byline post-share-buttons goog-inline-block'>
+    <b:with value='data:sharingId ?: ((data:widget.instanceId ?: &quot;sharing&quot;) + &quot;-&quot; + (data:regionName ?: &quot;byline&quot;) + &quot;-&quot; + data:post.id)' var='sharingId'>
+      <!-- Note: 'sharingButtons' includable is from the default Sharing widget markup. -->
+      <b:include data='{                                                sharingId: data:sharingId,                                                originalUrl: data:post.url,                                                platforms: data:this.sharing.platforms,                                                shareUrl: data:post.shareUrl,                                                shareTitle: data:post.title,                                              }' name='sharingButtons'/>
+    </b:with>
+  </div>
+</b:includable>
+              <b:includable id='postTimestamp'>
+  <span class='byline post-timestamp'>
+    <data:byline.label/>
+    <b:if cond='data:post.url'>
+      <meta expr:content='data:post.url.canonical'/>
+      <a class='timestamp-link' expr:href='data:post.url' rel='bookmark' title='permanent link'>
+        <time class='published' expr:datetime='data:post.date.iso8601' expr:title='data:post.date.iso8601'>
+          <data:post.date/>
+        </time>
+      </a>
+    </b:if>
+  </span>
+</b:includable>
+              <b:includable id='postTitle' var='post'>
+  <a expr:name='data:post.id'/>
+  <b:if cond='data:post.title != &quot;&quot;'>
+    <h3 class='post-title entry-title'>
+      <b:if cond='data:post.link or (data:post.url and data:view.url != data:post.url)'>
+        <a expr:href='data:post.link ?: data:post.url'><data:post.title/></a>
+      <b:else/>
+        <data:post.title/>
+      </b:if>
+    </h3>
+  </b:if>
+</b:includable>
+              <b:includable id='previousPageLink'>
+  <a class='blog-pager-newer-link' expr:href='data:newerPageUrl' expr:id='data:widget.instanceId + &quot;_blog-pager-newer-link&quot;' expr:title='data:messages.newerPosts'>
+    <data:messages.newerPosts/>
+  </a>
+</b:includable>
+              <b:includable id='sharingButton'>
+  <span expr:aria-label='data:platform.shareMessage' expr:class='&quot;sharing-platform-button sharing-element-&quot; + data:platform.key' expr:data-href='data:shareUrl + &quot;&amp;target=&quot; + data:platform.target' expr:data-url='data:originalUrl' expr:title='data:platform.shareMessage' role='menuitem' tabindex='-1'>
+    <b:include name='sharingPlatformIcon'/>
+    <span class='platform-sharing-text'><data:platform.name/></span>
+  </span>
+</b:includable>
+              <b:includable id='sharingButtonContent'>
+  <div class='flat-icon-button ripple'>
+    <b:include name='shareIcon'/>
+  </div>
+</b:includable>
+              <b:includable id='sharingButtons'>
+  <div class='sharing' expr:aria-owns='&quot;sharing-popup-&quot; + data:sharingId' expr:data-title='data:shareTitle'>
+    <button class='sharing-button touch-icon-button' expr:aria-controls='&quot;sharing-popup-&quot; + data:sharingId' expr:aria-label='data:messages.share.escaped' expr:id='&quot;sharing-button-&quot; + data:sharingId' role='button'>
+      <b:include name='sharingButtonContent'/>
+    </button>
+    <b:include name='sharingButtonsMenu'/>
+  </div>
+</b:includable>
+              <b:includable id='sharingButtonsMenu'>
+  <div class='share-buttons-container'>
+    <ul aria-hidden='true' class='share-buttons hidden' expr:aria-label='data:messages.share.escaped' expr:id='&quot;sharing-popup-&quot; + data:sharingId' role='menu'>
+      <b:loop values='(data:platforms ?: data:blog.sharing.platforms) filter (p =&gt; p.key not in {&quot;blogThis&quot;})' var='platform'>
+        <li>
+          <b:include name='sharingButton'/>
+        </li>
+      </b:loop>
+      <li aria-hidden='true' class='hidden'>
+        <b:include name='otherSharingButton'/>
+      </li>
+    </ul>
+  </div>
+</b:includable>
+              <b:includable id='sharingPlatformIcon'>
+  <b:include data='{ iconClass: (&quot;touch-icon sharing-&quot; + data:platform.key) }' expr:name='data:platform.key + &quot;Icon&quot;'/>
+</b:includable>
+              <b:includable id='status-message'>
+                <b:if cond='data:navMessage'>
+                  <div class='status-msg-wrap'>
+                    <div class='status-msg-body'>
+                      <data:navMessage/>
+                    </div>
+                  </div>
+                  <div style='clear: both;'/>
+                </b:if>
+              </b:includable>
+              <b:includable id='threadedCommentForm' var='post'>
+  <div class='comment-form'>
+    <a name='comment-form'/>
+    <h4 id='comment-post-message'><data:messages.postAComment/></h4>
+    <b:if cond='data:this.messages.blogComment != &quot;&quot;'>
+      <p><data:this.messages.blogComment/></p>
+    </b:if>
+    <b:include data='post' name='commentFormIframeSrc'/>
+    <iframe allowtransparency='allowtransparency' class='blogger-iframe-colorize blogger-comment-from-post' expr:height='data:cmtIframeInitialHeight ?: &quot;90px&quot;' frameborder='0' id='comment-editor' name='comment-editor' src='' width='100%'/>
+    <data:post.cmtfpIframe/>
+    <script type='text/javascript'>
+      BLOG_CMT_createIframe(&#39;<data:post.appRpcRelayPath/>&#39;);
+    </script>
+  </div>
+</b:includable>
+              <b:includable id='threadedCommentJs' var='post'>
+  <script async='async' expr:src='data:post.commentSrc' type='text/javascript'/>
+  <b:template-script inline='true' name='threaded_comments'/>
+  <script type='text/javascript'>
+    blogger.widgets.blog.initThreadedComments(
+        <data:post.commentJso/>,
+        <data:post.commentMsgs/>,
+        <data:post.commentConfig/>);
+  </script>
+</b:includable>
+              <b:includable id='threadedComments' var='post'>
+  <section class='comments threaded' expr:data-embed='data:post.embedCommentForm' expr:data-num-comments='data:post.numberOfComments' id='comments'>
+    <a name='comments'/>
+
+    <b:include name='commentsTitle'/>
+
+    <div class='comments-content'>
+      <b:if cond='data:post.embedCommentForm'>
+        <b:include data='post' name='threadedCommentJs'/>
+      </b:if>
+      <div id='comment-holder'>
+         <data:post.commentHtml/>
+      </div>
+    </div>
+
+    <p class='comment-footer'>
+      <b:if cond='data:post.allowNewComments'>
+        <b:include data='post' name='threadedCommentForm'/>
+      <b:else/>
+        <data:post.noNewCommentsText/>
+      </b:if>
+      <b:if cond='data:post.showManageComments'>
+        <b:include data='post' name='manageComments'/>
+      </b:if>
+    </p>
+
+    <b:if cond='data:showCmtPopup'>
+      <div id='comment-popup'>
+        <iframe allowtransparency='allowtransparency' frameborder='0' id='comment-actions' name='comment-actions' scrolling='no'>
+        </iframe>
+      </div>
+    </b:if>
+  </section>
+</b:includable>
+              <b:includable id='tooltipCss'>
+  <style>
+    .post-body a.b-tooltip-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .post-body a.b-tooltip-container .b-tooltip {
+      display: block !important;
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translate(-20%, 1px);
+      visibility: hidden;
+      opacity: 0;
+      z-index: 1;
+      transition: opacity 0.2s ease-in-out;
+    }
+
+    .post-body a.b-tooltip-container .b-tooltip iframe {
+      width: 200px;
+      height: 198px;
+      max-width: none;
+      border: none;
+      border-radius: 20px;
+      box-shadow: 1px 1px 3px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (hover: hover) {
+      .post-body a.b-tooltip-container:hover .b-tooltip {
+        visibility: visible;
+        opacity: 1;
+      }
+    }
+  </style>
+</b:includable>
+            </b:widget>
+          </b:section>
+
+          <b:section class='sidebar-right-section' id='sidebar-right' name='Sidebar Kanan' showaddelement='yes'/>
+
+        </div>
+
+        <footer class='footer'>
+          <div class='d-sm-flex justify-content-center justify-content-sm-between'>
+            <span class='text-muted text-center text-sm-left d-block d-sm-inline-block'>
+              PT. <a href='https://www.zaynayanstore.com/' target='_blank'>Zaynayan Digital Solutions</a> from Sparks To Solutions
+            </span>
+            <span class='float-none float-sm-end d-block mt-1 mt-sm-0 text-center'>
+              Copyright &#169; 2026. All rights reserved.
+            </span>
+          </div>
+        </footer>
+
+      </div><!-- /main-panel -->
+
+    </div><!-- /page-body-wrapper -->
+
+  </div><!-- /container-scroller -->
+
+  <b:section class='footer-section' id='footer-3' maxwidgets='1' name='Footer' showaddelement='no'>
+    <b:widget id='Attribution1' locked='true' title='' type='Attribution'>
+      <b:widget-settings>
+        <b:widget-setting name='copyright'/>
+      </b:widget-settings>
+      <b:includable id='main'>
+    <div class='widget-content' style='text-align: center;'>
+      <b:if cond='data:attribution != &quot;&quot;'>
+       <data:attribution/>
+      </b:if>
+    </div>
+
+    <b:include name='quickedit'/>
+  </b:includable>
+    </b:widget>
+  </b:section>
+
+  <!-- ============================================================
+       TAHAP 6: SCRIPTS STAR ADMIN 2 via jsDelivr
+       ============================================================ -->
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/vendors/js/vendor.bundle.base.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/vendors/chart.js/chart.umd.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/off-canvas.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/template.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/settings.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/hoverable-collapse.js'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/todolist.js'/>
+
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/zds/layout/ui-init.js' type='text/javascript'/>
+
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/zds/layout/sidebar-persistence.js' type='text/javascript'/>
+
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/zds/navigation/menu-builder.js' type='text/javascript'/>
+
+  <!-- ZDS SUPABASE SDK — harus dimuat sebelum client -->
+  <script src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js' type='text/javascript'/>
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/zds/core/supabase-client.js' type='text/javascript'/>
+
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/zds/auth/logout.js' type='text/javascript'/>
+
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/zds/auth/guard.js' type='text/javascript'/>
+
+  <script src='https://cdn.jsdelivr.net/gh/ekosetyoup/star-admin-zaynayan@v2.0.0/assets/js/zds/features/overview.js' type='text/javascript'/>
+
+</body>
+</html>
