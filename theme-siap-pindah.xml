@@ -373,14 +373,37 @@ head.appendChild(script);
                                     </button>
                                   </div>
 
-                                  <!-- TOOLBAR PENCARIAN -->
-                                  <div class='row mb-3'>
-                                    <div class='col-md-6 col-lg-4'>
-                                      <div class='input-group'>
+                                  <!-- ZDS OVERVIEW — TABLE TOOLBAR -->
+                                  <div class='row align-items-center mb-3'>
+                                    <div class='col-md-6 col-lg-4 mb-2 mb-md-0'>
+                                      <div class='d-flex align-items-center'>
+                                        <label class='me-2 mb-0 text-muted text-nowrap'
+                                              for='zds-service-page-size'>Tampilkan</label>
+                                        <select class='form-select form-select-sm'
+                                                id='zds-service-page-size'
+                                                aria-label='Jumlah data per halaman'
+                                                style='max-width: 120px;'>
+                                          <option value='10' selected='selected'>10</option>
+                                          <option value='25'>25</option>
+                                          <option value='50'>50</option>
+                                          <option value='100'>100</option>
+                                          <option value='all'>Semua</option>
+                                        </select>
+                                        <span class='ms-2 text-muted text-nowrap'>data</span>
+                                      </div>
+                                    </div>
+
+                                    <div class='col-md-6 col-lg-4 ms-lg-auto'>
+                                      <div class='input-group input-group-sm'>
                                         <span class='input-group-text'>
-                                          <i class='mdi mdi-magnify'/>
+                                          <i class='mdi mdi-magnify'></i>
                                         </span>
-                                        <input class='form-control' disabled='disabled' id='zds-service-search' placeholder='Cari layanan...' type='search'/>
+                                        <input class='form-control'
+                                              id='zds-service-search'
+                                              placeholder='Cari nama, deskripsi, atau email...'
+                                              type='search'
+                                              autocomplete='off'
+                                              aria-label='Cari layanan'/>
                                       </div>
                                     </div>
                                   </div>
@@ -418,14 +441,15 @@ head.appendChild(script);
                                     </table>
                                   </div>
 
-                                  <!-- FOOTER DAN PAGINATION -->
+                                  <!-- ZDS OVERVIEW — TABLE FOOTER -->
                                   <div class='d-flex justify-content-between align-items-center flex-wrap mt-3'>
-                                    <small class='text-muted' id='zds-service-info'>
-                                      Memuat data...
-                                    </small>
+                                    <small class='text-muted mb-2 mb-md-0'
+                                          id='zds-service-info'
+                                          aria-live='polite'>Memuat data...</small>
 
                                     <nav aria-label='Navigasi halaman data layanan'>
-                                      <ul class='pagination pagination-sm mb-0'>
+                                      <ul class='pagination pagination-sm mb-0'
+                                          id='zds-service-pagination'>
                                         <li class='page-item disabled'>
                                           <span class='page-link'>Sebelumnya</span>
                                         </li>
