@@ -1,7 +1,7 @@
 /* ============================================================
    ZDS AUTH — GLOBAL LOGOUT HANDLER
    File: js/zds/auth/logout.js
-   Fungsi: Logout Supabase dan redirect ke halaman login.
+   Fungsi: Logout Supabase, reset tab dashboard, dan redirect.
    ============================================================ */
 
 (function (window, document) {
@@ -32,6 +32,13 @@
 
       if (result.error) {
         throw result.error;
+      }
+
+      // Reset tab dashboard setelah logout berhasil
+      try {
+        sessionStorage.removeItem("zds-active-home-tab");
+      } catch (storageError) {
+        console.warn("[ZDS Logout] Gagal mereset tab aktif:", storageError);
       }
 
       // Arahkan kembali ke halaman Login

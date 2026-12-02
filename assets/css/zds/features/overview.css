@@ -39,6 +39,13 @@
   white-space: nowrap;
 }
 
+.home-tab .btn {
+  margin: 0;
+}
+.home-tab .btn i {
+  vertical-align: middle;
+}
+
 #zds-service-table .zds-age-info {
   display: inline-flex;
   align-items: center;

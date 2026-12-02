@@ -1,0 +1,29 @@
+/* ZDS DASHBOARD — HOME TAB NAVIGATION
+   TARGET: css/zds/dashboard/home-tabs.css
+*/
+
+/* Navigasi tab: satu baris dan dapat digeser */
+#zds-home-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+/* Sembunyikan scrollbar pada browser WebKit */
+#zds-home-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cegah setiap tab menyusut atau berpindah baris */
+#zds-home-tabs .nav-item {
+  flex: 0 0 auto;
+}
+
+/* Pertahankan teks tab dalam satu baris */
+#zds-home-tabs .nav-link {
+  white-space: nowrap;
+}
